@@ -1,12 +1,31 @@
+import os
 import torch
 from torchvision import models, transforms
 from PIL import Image
 
-# --------------------------------
-# 1. Class names
-# --------------------------------
 
-CLASSES = [
+# ============================================================
+# Paths
+# ============================================================
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+TOMATO_MODEL_PATH = os.path.join(
+    BASE_DIR,
+    "cropguard_resnet18.pth"
+)
+
+POTATO_MODEL_PATH = os.path.join(
+    BASE_DIR,
+    "potato_resnet18.pth"
+)
+
+
+# ============================================================
+# Class names
+# ============================================================
+
+TOMATO_CLASSES = [
     "Bacterial Spot",
     "Early Blight",
     "Healthy",
@@ -19,55 +38,94 @@ CLASSES = [
     "Yellow Leaf Curl Virus"
 ]
 
-# --------------------------------
-# 2. Create ResNet18 architecture
-# --------------------------------
+POTATO_CLASSES = [
+    "Early Blight",
+    "Late Blight",
+    "Healthy"
+]
 
-model = models.resnet18(weights=None)
 
-model.fc = torch.nn.Linear(
-    model.fc.in_features,
-    10
-)
-
-# --------------------------------
-# 3. Load trained CropGuard model
-# --------------------------------
-
-model.load_state_dict(
-    torch.load(
-    "cropguard_resnet18.pth",
-    map_location="cpu"
-)
-)
-
-model.eval()
-
-# --------------------------------
-# 4. Image preprocessing
-# --------------------------------
+# ============================================================
+# Image preprocessing
+# ============================================================
 
 transform = transforms.Compose([
     transforms.Resize((224, 224)),
     transforms.ToTensor()
 ])
 
-# --------------------------------
-# 5. Prediction function
-# --------------------------------
 
-def predict(image):
+# ============================================================
+# Model loader
+# ============================================================
 
-    # Accept either an image path
-    # or a PIL Image
+def load_model(model_path, num_classes):
+    model = models.resnet18(weights=None)
+
+    model.fc = torch.nn.Linear(
+        model.fc.in_features,
+        num_classes
+    )
+
+    model.load_state_dict(
+        torch.load(
+            model_path,
+            map_location="cpu"
+        )
+    )
+
+    model.eval()
+
+    return model
+
+
+# ============================================================
+# Load models
+# ============================================================
+
+tomato_model = load_model(
+    TOMATO_MODEL_PATH,
+    len(TOMATO_CLASSES)
+)
+
+potato_model = load_model(
+    POTATO_MODEL_PATH,
+    len(POTATO_CLASSES)
+)
+
+
+# ============================================================
+# Prediction function
+# ============================================================
+
+def predict(image, crop="Tomato"):
+
+    # Accept file path or PIL Image
     if not isinstance(image, Image.Image):
         image = Image.open(image)
 
-    # Ensure RGB format
     image = image.convert("RGB")
 
-    # Convert image to tensor
     image_tensor = transform(image).unsqueeze(0)
+
+    # Select model
+    if crop.lower() == "tomato":
+
+        model = tomato_model
+        classes = TOMATO_CLASSES
+        crop_name = "Tomato"
+
+    elif crop.lower() == "potato":
+
+        model = potato_model
+        classes = POTATO_CLASSES
+        crop_name = "Potato"
+
+    else:
+
+        raise ValueError(
+            "Unsupported crop. Use 'Tomato' or 'Potato'."
+        )
 
     # Prediction
     with torch.no_grad():
@@ -84,12 +142,10 @@ def predict(image):
             dim=1
         )
 
-    # Get disease name
-    disease = CLASSES[predicted.item()]
+    disease = classes[predicted.item()]
 
-    # Return backend-friendly result
     return {
-        "crop": "Tomato",
+        "crop": crop_name,
         "disease": disease,
         "confidence": round(
             confidence.item() * 100,
