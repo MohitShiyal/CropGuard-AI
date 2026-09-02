@@ -1,0 +1,66 @@
+'use client'
+
+import { Camera, Cpu, Sprout } from 'lucide-react'
+import { useLanguage } from '@/context/LanguageContext'
+
+export function HowItWorks() {
+  const { t } = useLanguage()
+
+  const STEPS = [
+    {
+      icon: Camera,
+      step: '1',
+      title: t('step1Title'),
+      body: t('step1Body'),
+    },
+    {
+      icon: Cpu,
+      step: '2',
+      title: t('step2Title'),
+      body: t('step2Body'),
+    },
+    {
+      icon: Sprout,
+      step: '3',
+      title: t('step3Title'),
+      body: t('step3Body'),
+    },
+  ]
+
+  return (
+    <section id="how" className="scroll-mt-24 py-20 md:py-28">
+      <div className="mx-auto max-w-6xl px-4">
+        <div className="mx-auto max-w-2xl text-center">
+          <span className="text-sm font-semibold uppercase tracking-widest text-primary">
+            {t('navHowItWorks')}
+          </span>
+          <h2 className="mt-4 text-balance font-display text-4xl font-extrabold tracking-tight md:text-5xl">
+            {t('howItWorksHeading')}
+          </h2>
+        </div>
+
+        <div className="relative mt-14">
+          {/* Connector line */}
+          <div
+            aria-hidden="true"
+            className="absolute left-0 right-0 top-9 hidden h-px bg-gradient-to-r from-transparent via-border to-transparent md:block"
+          />
+          <ol className="grid gap-8 md:grid-cols-3">
+            {STEPS.map(({ icon: Icon, step, title, body }) => (
+              <li key={title} className="relative flex flex-col items-center text-center">
+                <span className="relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl border border-border bg-card text-primary glow-primary">
+                  <Icon className="h-8 w-8" aria-hidden="true" />
+                </span>
+                <span className="mt-5 text-xs font-semibold uppercase tracking-widest text-primary">
+                  Step {step}
+                </span>
+                <h3 className="mt-2 font-display text-xl font-bold">{title}</h3>
+                <p className="mt-2 max-w-xs leading-relaxed text-muted-foreground">{body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  )
+}

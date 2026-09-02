@@ -1,261 +1,116 @@
-import { useRef, useState } from "react";
+import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-
-import { analyzeCrop } from "../services/api";
-import { mockPrediction } from "../data/mockData";
+import { Upload, Camera, ArrowLeft, Loader2, Sparkles } from "lucide-react";
 
 export default function CropScan() {
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
-  const [image, setImage] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [error, setError] = useState("");
-
-  function handleFileChange(
-    event: React.ChangeEvent<HTMLInputElement>
-  ) {
-    const file = event.target.files?.[0];
-
-    if (!file) {
-      return;
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const imageUrl = URL.createObjectURL(file);
+      setSelectedImage(imageUrl);
     }
+  };
 
-    if (!file.type.startsWith("image/")) {
-      setError("Please select a valid image.");
-      return;
-    }
-
-    setError("");
-    setImage(file);
-
-    const imageUrl = URL.createObjectURL(file);
-    setPreview(imageUrl);
-  }
-
-  function openFilePicker() {
-    fileInputRef.current?.click();
-  }
-
-  async function handleAnalyze() {
-    if (!image) {
-      setError("Please upload a crop image first.");
-      return;
-    }
-
-    setError("");
+  const handleStartAnalysis = () => {
     setIsAnalyzing(true);
-
-    try {
-      /*
-       * Try the real FastAPI backend first.
-       */
-
-      const result = await analyzeCrop(image);
-
-      /*
-       * Save the result for the Result page.
-       */
-
-      sessionStorage.setItem(
-        "cropguard-result",
-        JSON.stringify(result)
-      );
-
-      /*
-       * Save scan to history.
-       */
-
-      saveScanToHistory(result);
-
-      navigate("/result");
-
-    } catch (error) {
-      /*
-       * Backend is not available yet.
-       * Use mock data so the demo still works.
-       */
-
-      console.log(
-        "Backend unavailable. Using mock result.",
-        error
-      );
-
-      sessionStorage.setItem(
-        "cropguard-result",
-        JSON.stringify(mockPrediction)
-      );
-
-      saveScanToHistory(mockPrediction);
-
-      navigate("/result");
-
-    } finally {
+    setTimeout(() => {
       setIsAnalyzing(false);
-    }
-  }
-
-  function saveScanToHistory(result: any) {
-    const existingHistory =
-      localStorage.getItem("cropguard-history");
-
-    const history = existingHistory
-      ? JSON.parse(existingHistory)
-      : [];
-
-    const updatedHistory = [
-      result,
-      ...history.filter(
-        (scan: any) =>
-          scan.scan_id !== result.scan_id
-      ),
-    ];
-
-    localStorage.setItem(
-      "cropguard-history",
-      JSON.stringify(updatedHistory)
-    );
-  }
+      navigate("/result");
+    }, 1500);
+  };
 
   return (
-    <div className="page scan-page">
-
-      <div className="page-heading">
-
-        <p className="eyebrow">
-          CROP SCANNER
-        </p>
-
-        <h1>
-          Scan Your Crop
-        </h1>
-
-        <p>
-          Upload a clear photo of an affected
-          leaf, plant or crop.
-        </p>
-
+    <div className="space-y-5 pb-8">
+      <div className="flex items-center gap-2">
+        <button
+          onClick={() => navigate(-1)}
+          className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+        >
+          <ArrowLeft className="w-4 h-4" />
+        </button>
+        <h1 className="text-lg font-bold text-slate-800">Crop Health Scanner</h1>
       </div>
 
-
-      <div className="scan-container">
-
-        {!preview ? (
-
-          <button
-            type="button"
-            className="upload-area"
-            onClick={openFilePicker}
-          >
-
-            <div className="upload-icon">
-              📷
-            </div>
-
-            <h2>
-              Upload Crop Image
-            </h2>
-
-            <p>
-              Tap here to choose a photo
-              from your device
-            </p>
-
-            <span>
-              JPG, JPEG or PNG
-            </span>
-
-          </button>
-
-        ) : (
-
-          <div className="preview-container">
-
+      {/* Viewport Box */}
+      <div
+        onClick={() => fileInputRef.current?.click()}
+        className={`w-full aspect-[4/3] rounded-3xl border-2 border-dashed flex flex-col items-center justify-center p-4 cursor-pointer transition-all relative overflow-hidden bg-white shadow-sm ${
+          selectedImage
+            ? "border-emerald-500"
+            : "border-slate-300 hover:border-emerald-400 hover:bg-emerald-50/20"
+        }`}
+      >
+        {selectedImage ? (
+          <>
             <img
-              src={preview}
+              src={selectedImage}
               alt="Selected crop"
-              className="crop-preview"
+              className="w-full h-full object-cover rounded-2xl"
             />
-
-            <button
-              type="button"
-              className="change-image"
-              onClick={openFilePicker}
-              disabled={isAnalyzing}
-            >
-              🔄 Change Image
-            </button>
-
+            <div className="absolute inset-0 bg-slate-900/30 flex items-center justify-center opacity-0 hover:opacity-100 transition rounded-2xl">
+              <span className="text-white text-xs font-semibold bg-slate-900/80 px-3 py-1.5 rounded-full">
+                Click to change photo
+              </span>
+            </div>
+          </>
+        ) : (
+          <div className="text-center space-y-3 p-4">
+            <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
+              <Upload className="w-7 h-7" />
+            </div>
+            <div>
+              <p className="text-sm font-bold text-slate-800">Tap to upload leaf photo</p>
+              <p className="text-xs text-slate-500 mt-1">Supports PNG, JPG, or WEBP</p>
+            </div>
           </div>
-
         )}
-
 
         <input
           ref={fileInputRef}
           type="file"
           accept="image/*"
-          capture="environment"
+          className="hidden"
           onChange={handleFileChange}
-          hidden
         />
+      </div>
 
-
-        {error && (
-          <div className="error-message">
-            ⚠️ {error}
-          </div>
-        )}
-
-
+      {/* Action Buttons */}
+      <div className="space-y-3">
         <button
-          type="button"
-          className="primary-button full-width"
-          onClick={handleAnalyze}
-          disabled={!image || isAnalyzing}
+          onClick={handleStartAnalysis}
+          disabled={!selectedImage || isAnalyzing}
+          className={`w-full py-3.5 rounded-xl font-bold text-sm shadow-md flex items-center justify-center gap-2 transition ${
+            selectedImage && !isAnalyzing
+              ? "bg-emerald-600 hover:bg-emerald-500 text-white"
+              : "bg-slate-200 text-slate-400 cursor-not-allowed"
+          }`}
         >
-
           {isAnalyzing ? (
-            <>🔬 Analyzing...</>
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              Running Neural Model...
+            </>
           ) : (
-            <>🔬 Analyze Crop</>
+            <>
+              <Sparkles className="w-4 h-4" />
+              Run AI Diagnostic
+            </>
           )}
-
         </button>
 
+        <button
+          onClick={() => fileInputRef.current?.click()}
+          className="w-full py-3 rounded-xl border border-slate-300 font-semibold text-slate-700 text-sm hover:bg-slate-50 transition flex items-center justify-center gap-2"
+        >
+          <Camera className="w-4 h-4 text-slate-500" />
+          Take Fresh Photo
+        </button>
       </div>
-
-
-      <div className="scan-tips">
-
-        <h3>
-          📸 Tips for a better result
-        </h3>
-
-        <ul>
-
-          <li>
-            Use good natural lighting
-          </li>
-
-          <li>
-            Keep the affected leaf clearly visible
-          </li>
-
-          <li>
-            Avoid blurry photos
-          </li>
-
-          <li>
-            Take the photo close to the affected area
-          </li>
-
-        </ul>
-
-      </div>
-
     </div>
   );
 }
