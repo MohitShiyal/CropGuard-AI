@@ -27,3 +27,4 @@ Thumbs.db
 # Uploaded/generated files
 uploads/
 outputs/
+frontend/node_modules/
