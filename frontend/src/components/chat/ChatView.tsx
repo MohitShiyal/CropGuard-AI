@@ -19,7 +19,7 @@ import { chatApi } from '@/services/api'
 import type { ConversationItem, ChatMessageItem } from '@/types/prediction'
 import { useAuth } from '@/context/AuthContext'
 import { useLanguage } from '@/context/LanguageContext'
-import { cn } from '@/lib/utils'
+import { cn, resolveImageUrl } from '@/lib/utils'
 
 interface ChatViewProps {
   onNavigate?: (tab: 'dashboard' | 'analyze' | 'chat' | 'history') => void

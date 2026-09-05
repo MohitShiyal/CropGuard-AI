@@ -1,3 +1,4 @@
+import { resolveImageUrl } from '@/lib/utils'
 'use client'
 
 import React, { useState, useEffect } from 'react'
@@ -282,7 +283,7 @@ export function DashboardView({ onNavigate, onOpenChatWithPrompt }: DashboardVie
                 >
                   <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-border bg-secondary">
                     <img
-                      src={scan.image.startsWith('/') ? scan.image : `http://localhost:8000${scan.image}`}
+                      src={resolveImageUrl(scan.image)}
                       alt={scan.disease}
                       className="h-full w-full object-cover group-hover:scale-105 transition-transform"
                     />

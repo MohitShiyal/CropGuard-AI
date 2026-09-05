@@ -1,3 +1,4 @@
+import { resolveImageUrl } from '@/lib/utils'
 import { CropImpactActionSection } from '@/components/scanner/CropImpactActionSection'
 'use client'
 
@@ -213,7 +214,7 @@ export function HistoryPageView({ onNavigate }: HistoryPageViewProps) {
               >
                 <div className="relative mb-3 aspect-[4/3] w-full overflow-hidden rounded-2xl border border-border bg-secondary">
                   <img
-                    src={scan.image.startsWith('/') ? scan.image : `http://localhost:8000${scan.image}`}
+                    src={resolveImageUrl(scan.image)}
                     alt={scan.disease}
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
@@ -271,7 +272,7 @@ export function HistoryPageView({ onNavigate }: HistoryPageViewProps) {
             <div className="grid gap-6 md:grid-cols-[0.8fr_1.2fr]">
               <div className="overflow-hidden rounded-2xl border border-border bg-secondary">
                 <img
-                  src={selectedScan.image.startsWith('/') ? selectedScan.image : `http://localhost:8000${selectedScan.image}`}
+                  src={resolveImageUrl(selectedScan.image)}
                   alt={selectedScan.disease}
                   className="h-full w-full object-cover"
                 />
