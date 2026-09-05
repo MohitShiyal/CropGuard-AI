@@ -1,3 +1,4 @@
+import { CropImpactActionSection } from '@/components/scanner/CropImpactActionSection'
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
@@ -461,6 +462,21 @@ export function ScannerDemo({ onScanSaved }: ScannerDemoProps) {
             )}
           </div>
         </div>
+
+        {phase === 'result' && result && (
+          <div className="mt-8 animate-fade-in">
+            <CropImpactActionSection
+              crop={result.crop}
+              disease={result.disease}
+              confidence={result.confidence}
+              severity={result.severity}
+              affectedArea={result.affectedArea}
+              risk={result.risk}
+              actions={result.actions}
+              prevention={result.prevention}
+            />
+          </div>
+        )}
       </div>
     </section>
   )

@@ -28,10 +28,18 @@ export interface RecommendationDetail {
   symptoms?: string
 }
 
+export interface ImpactDetail {
+  summary: string
+  unmanaged_impact: string[]
+  severity_context: string
+  urgency: string
+}
+
 export interface PredictionResponse {
   success: boolean
   scan_id?: string
   image_url?: string
+  impact?: ImpactDetail
   prediction: PredictionDetail
   severity: SeverityDetail
   risk: RiskDetail

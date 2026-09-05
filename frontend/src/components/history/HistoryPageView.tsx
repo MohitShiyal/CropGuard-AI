@@ -1,3 +1,4 @@
+import { CropImpactActionSection } from '@/components/scanner/CropImpactActionSection'
 'use client'
 
 import React, { useState, useEffect } from 'react'
@@ -354,6 +355,21 @@ export function HistoryPageView({ onNavigate }: HistoryPageViewProps) {
                   </div>
                 )}
               </div>
+            </div>
+
+            {/* Farmer-Friendly Crop Impact & Action Section */}
+            <div className="mt-6 border-t border-border/60 pt-4">
+              <CropImpactActionSection
+                crop={selectedScan.crop}
+                disease={selectedScan.disease}
+                confidence={selectedScan.confidence}
+                severity={selectedScan.severity}
+                affectedArea={selectedScan.affectedArea}
+                risk={selectedScan.risk as any}
+                actions={selectedScan.treatment ? [selectedScan.treatment] : []}
+                organicControl={selectedScan.organicControl}
+                prevention={selectedScan.prevention ? [selectedScan.prevention] : []}
+              />
             </div>
           </div>
         </div>

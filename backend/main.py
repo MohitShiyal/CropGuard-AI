@@ -680,10 +680,26 @@ async def analyze_crop(
         db.add(scan_record)
         db.commit()
 
+    # 5.1 Impact & Consequence Analysis
+    try:
+        from recommendations.disease_impact import get_disease_impact
+        impact_data = get_disease_impact(pred_crop, pred_disease, sev_level)
+    except Exception:
+        impact_data = {
+            "summary": "Pathological lesions may reduce active photosynthetic leaf surface area if unmanaged.",
+            "unmanaged_impact": [
+                "Lesions may expand across nearby foliage under favorable environmental conditions.",
+                "Photosynthetic chlorophyll activity may decrease on affected leaves."
+            ],
+            "severity_context": "Prompt cultural or bio-control intervention recommended.",
+            "urgency": "Medium"
+        }
+
     return {
         "success": True,
         "scan_id": scan_id,
         "image_url": relative_image_url,
+        "impact": impact_data,
         "prediction": {
             "crop": pred_crop,
             "disease": pred_disease,
