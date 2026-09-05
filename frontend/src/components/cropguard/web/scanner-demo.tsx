@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { ScanLine, RotateCcw, CheckCircle2, Loader2, Wand2, Upload, Camera } from 'lucide-react'
+import { ScanLine, RotateCcw, CheckCircle2, Loader2, Wand2, Upload, Camera, History } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
   DEMO_SAMPLES,
@@ -13,9 +13,8 @@ import {
 import { RiskMeter } from '@/components/cropguard/risk-badge'
 import { analyzeCrop } from '@/services/api'
 import type { PredictionResponse } from '@/types/prediction'
-import {
-  useLanguage,
-} from '@/context/LanguageContext'
+import { useLanguage } from '@/context/LanguageContext'
+import { useAuth } from '@/context/AuthContext'
 import {
   translateCropName,
   translateDiseaseName,
@@ -23,10 +22,15 @@ import {
   translateSeverityBadge,
 } from '@/lib/translations'
 
+interface ScannerDemoProps {
+  onScanSaved?: () => void
+}
+
 type Phase = 'idle' | 'analyzing' | 'result'
 
-export function ScannerDemo() {
+export function ScannerDemo({ onScanSaved }: ScannerDemoProps) {
   const { currentLang, t } = useLanguage()
+  const { isAuthenticated } = useAuth()
   const [selectedCrop, setSelectedCrop] = useState<string>('Tomato')
   const [selected, setSelected] = useState<DemoSample>(DEMO_SAMPLES[0])
   const [customFile, setCustomFile] = useState<File | null>(null)
@@ -34,6 +38,7 @@ export function ScannerDemo() {
   const [phase, setPhase] = useState<Phase>('idle')
   const [stage, setStage] = useState(0)
   const [result, setResult] = useState<Scan | null>(null)
+  const [savedToCloud, setSavedToCloud] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
 
@@ -67,9 +72,9 @@ export function ScannerDemo() {
     clearTimers()
     setResult(null)
     setStage(0)
+    setSavedToCloud(false)
     setPhase('analyzing')
 
-    // Stage progression animation
     ANALYSIS_STAGES.forEach((_, i) => {
       timers.current.push(setTimeout(() => setStage(i), i * 550))
     })
@@ -128,6 +133,9 @@ export function ScannerDemo() {
       setTimeout(() => {
         setResult(liveScan)
         setPhase('result')
+        if (isAuthenticated) {
+          setSavedToCloud(true)
+        }
       }, ANALYSIS_STAGES.length * 550 + 200)
     } catch (err) {
       console.warn('Backend unavailable, using fallback:', err)
@@ -157,6 +165,7 @@ export function ScannerDemo() {
     setStage(0)
     setCustomFile(null)
     setCustomPreview(null)
+    setSavedToCloud(false)
   }
 
   const activeImage = customPreview || selected.image
@@ -195,7 +204,6 @@ export function ScannerDemo() {
         <div className="mt-12 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
           {/* Preview panel */}
           <div className="relative overflow-hidden rounded-3xl border border-border glass p-4">
-            {/* Target Crop Selector for Upload */}
             <div className="mb-3">
               <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {t('selectCropType')}:
@@ -416,6 +424,20 @@ export function ScannerDemo() {
                     ))}
                   </ul>
                 </div>
+
+                {savedToCloud && onScanSaved && (
+                  <div className="mt-4 flex items-center justify-between rounded-xl border border-primary/30 bg-primary/10 p-3 text-xs">
+                    <span className="text-primary font-medium">✓ Scan auto-saved to your cloud history</span>
+                    <button
+                      type="button"
+                      onClick={onScanSaved}
+                      className="inline-flex items-center gap-1 font-bold text-primary underline hover:opacity-80"
+                    >
+                      <History className="h-3.5 w-3.5" />
+                      View in History
+                    </button>
+                  </div>
+                )}
 
                 <div className="mt-6 flex gap-3">
                   <button

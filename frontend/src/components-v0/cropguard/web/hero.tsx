@@ -3,12 +3,15 @@
 import { Sparkles, ScanLine, ShieldCheck, Activity } from 'lucide-react'
 import { useLanguage } from '@/context/LanguageContext'
 
-export function Hero() {
+interface HeroProps {
+  onOpenScanner?: () => void
+}
+
+export function Hero({ onOpenScanner }: HeroProps) {
   const { t } = useLanguage()
 
   return (
     <section id="top" className="relative overflow-hidden pt-32 pb-16 md:pt-40 md:pb-24">
-      {/* Ambient glow */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute inset-0 bg-grid opacity-60" />
         <div className="absolute left-1/2 top-[-10%] h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-primary/25 blur-[120px] animate-pulse-glow" />
@@ -17,7 +20,6 @@ export function Hero() {
       </div>
 
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 lg:grid-cols-[1.05fr_0.95fr]">
-        {/* Copy */}
         <div className="animate-fade-up">
           <span className="inline-flex items-center gap-2 rounded-full border border-border glass px-3.5 py-1.5 text-xs font-semibold text-muted-foreground">
             <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
@@ -36,6 +38,12 @@ export function Hero() {
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a
               href="#scanner"
+              onClick={(e) => {
+                if (onOpenScanner) {
+                  e.preventDefault()
+                  onOpenScanner()
+                }
+              }}
               className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-base font-semibold text-primary-foreground transition-transform hover:scale-[1.03] active:scale-95 glow-primary"
             >
               <ScanLine className="h-5 w-5" aria-hidden="true" />
@@ -68,7 +76,6 @@ export function Hero() {
           </dl>
         </div>
 
-        {/* Visual */}
         <div className="relative animate-fade-up [animation-delay:120ms]">
           <div className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-[2rem] border border-border glow-primary">
             <img
@@ -77,10 +84,8 @@ export function Hero() {
               className="absolute inset-0 h-full w-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-background/10 to-transparent" />
-            {/* Scan sweep */}
             <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-primary/40 to-transparent animate-scan" />
 
-            {/* Result chip */}
             <div className="absolute bottom-5 left-5 right-5 rounded-2xl border border-border glass p-4">
               <div className="flex items-center justify-between">
                 <div>
@@ -100,12 +105,10 @@ export function Hero() {
             </div>
           </div>
 
-          {/* Floating confidence card */}
           <div className="absolute -left-4 top-10 hidden rounded-2xl border border-border glass p-3.5 animate-float sm:block">
             <p className="text-xs text-muted-foreground">{t('aiConfidence')}</p>
             <p className="font-display text-2xl font-bold text-primary">94%</p>
           </div>
-          {/* Floating leaf tag */}
           <div className="absolute -right-3 top-1/2 hidden rounded-2xl border border-border glass p-3.5 animate-float-slow md:block">
             <div className="flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full bg-primary" />

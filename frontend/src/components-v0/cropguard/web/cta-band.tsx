@@ -3,7 +3,11 @@
 import { ScanLine } from 'lucide-react'
 import { useLanguage } from '@/context/LanguageContext'
 
-export function CtaBand() {
+interface CtaBandProps {
+  onOpenScanner?: () => void
+}
+
+export function CtaBand({ onOpenScanner }: CtaBandProps) {
   const { t } = useLanguage()
 
   return (
@@ -23,6 +27,12 @@ export function CtaBand() {
             </p>
             <a
               href="#scanner"
+              onClick={(e) => {
+                if (onOpenScanner) {
+                  e.preventDefault()
+                  onOpenScanner()
+                }
+              }}
               className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-7 py-4 text-base font-semibold text-primary-foreground transition-transform hover:scale-[1.03] active:scale-95 glow-primary"
             >
               <ScanLine className="h-5 w-5" aria-hidden="true" />

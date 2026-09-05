@@ -1,8 +1,1 @@
-fastapi
-uvicorn
-python-multipart
-Pillow
-torch
-torchvision
-opencv-python
-numpy
+fastapi>=0.110.0\nuvicorn>=0.28.0\npython-multipart>=0.0.9\nPillow>=10.2.0\ntorch>=2.0.0\ntorchvision>=0.15.0\nopencv-python>=4.8.0\nnumpy>=1.24.0\nsqlalchemy>=2.0.0\npyjwt>=2.8.0\nbcrypt>=4.1.0\naiofiles>=23.2.0\n

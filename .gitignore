@@ -28,8 +28,16 @@ __v0_jsx-dev-runtime.ts
 .env*.local
 .env
 
+# Databases & uploads
+*.db
+*.sqlite
+*.sqlite3
+backend/uploads/*
+!backend/uploads/.gitkeep
+
 # System & IDE
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+

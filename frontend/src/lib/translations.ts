@@ -575,6 +575,165 @@ export const TRANSLATIONS: TranslationDictionary = {
     hi: 'क्रॉपगार्ड AI. SIH हैकाथॉन प्रोटोटाइप।',
     mr: 'क्रॉपगार्ड AI. SIH हॅकाथॉन प्रोटोटाइप.',
   },
+  // Navigation & Extra Features
+  navChat: {
+    en: 'AI Assistant',
+    hi: 'AI सहायक',
+    mr: 'AI सहाय्यक',
+  },
+  navHistory: {
+    en: 'Scan History',
+    hi: 'जांच इतिहास',
+    mr: 'तपासणी इतिहास',
+  },
+  chatAssistantTitle: {
+    en: 'AI Agronomist',
+    hi: 'AI कृषि विशेषज्ञ',
+    mr: 'AI कृषी तज्ज्ञ',
+  },
+  newChat: {
+    en: 'New Consultation',
+    hi: 'नया परामर्श',
+    mr: 'नवीन सल्ला',
+  },
+  recordsSaved: {
+    en: 'records saved in your private cloud account',
+    hi: 'रिकॉर्ड आपके सुरक्षित क्लाउड खाते में सहेजे गए',
+    mr: 'नोंदी तुमच्या सुरक्षित क्लाउड खात्यात जतन केल्या आहेत',
+  },
+  clearHistoryBtn: {
+    en: 'Clear All',
+    hi: 'सभी हटाएं',
+    mr: 'सर्व हटवा',
+  },
+  searchHistoryPlaceholder: {
+    en: 'Search by crop or disease name...',
+    hi: 'फसल या बीमारी के नाम से खोजें...',
+    mr: 'पीक किंवा रोगाच्या नावाने शोधा...',
+  },
+  loadingHistory: {
+    en: 'Retrieving scan history...',
+    hi: 'इतिहास लोड हो रहा है...',
+    mr: 'इतिहास लोड होत आहे...',
+  },
+  noScansFound: {
+    en: 'No scan records found',
+    hi: 'कोई जांच रिकॉर्ड नहीं मिला',
+    mr: 'कोणतीही तपासणी नोंद आढळली नाही',
+  },
+  noScansSub: {
+    en: 'Upload and analyze a crop leaf to save diagnosis records here.',
+    hi: 'निदान रिकॉर्ड यहां सुरक्षित करने के लिए फसल की पत्ती अपलोड करें।',
+    mr: 'येथे नोंदी जतन करण्यासाठी पिकाच्या पानाचे विश्लेषण करा.',
+  },
+  symptomsDetected: {
+    en: 'Symptoms Detected',
+    hi: 'पहचाने गए लक्षण',
+    mr: 'आढळलेली लक्षणे',
+  },
+  recoveryRegrowth: {
+    en: 'Recovery & Regrowth',
+    hi: 'फसल सुधार व पुनर्प्राप्ति',
+    mr: 'पीक सुधारणा आणि पुनरुत्थान',
+  },
+  confirmDeleteScan: {
+    en: 'Are you sure you want to delete this scan record?',
+    hi: 'क्या आप वाकई इस स्कैन रिकॉर्ड को हटाना चाहते हैं?',
+    mr: 'तुम्हाला ही तपासणी नोंद नक्की हटवायची आहे का?',
+  },
+  confirmClearAll: {
+    en: 'Are you sure you want to clear your entire scan history?',
+    hi: 'क्या आप वाकई अपना पूरा स्कैन इतिहास हटाना चाहते हैं?',
+    mr: 'तुम्हाला संपूर्ण तपासणी इतिहास नक्की हटवायचा आहे का?',
+  },
+  authRequiredChat: {
+    en: 'Sign in to use AI Chat',
+    hi: 'AI चैट का उपयोग करने के लिए लॉगिन करें',
+    mr: 'AI चॅट वापरण्यासाठी साइन इन करा',
+  },
+  loadingMessages: {
+    en: 'Loading consultation history...',
+    hi: 'परामर्श इतिहास लोड हो रहा है...',
+    mr: 'सल्ला इतिहास लोड होत आहे...',
+  },
+  chatInputPlaceholder: {
+    en: 'Ask about tomato blight, fertilizer doses, neem spray, irrigation...',
+    hi: 'रोग, खाद की मात्रा, नीम का छिड़काव, या सिंचाई के बारे में पूछें...',
+    mr: 'रोग, खतांचे प्रमाण, कडुनिंब फवारणी किंवा पाण्याबद्दल विचारा...',
+  },
+
+  // Authentication
+  authSignInTitle: {
+    en: 'Welcome Back',
+    hi: 'वापसी पर स्वागत है',
+    mr: 'पुन्हा स्वागत आहे',
+  },
+  authSignUpTitle: {
+    en: 'Create Your Account',
+    hi: 'अपना खाता बनाएं',
+    mr: 'नवीन खाते तयार करा',
+  },
+  authSignInSub: {
+    en: 'Sign in to access your scan history and AI chat.',
+    hi: 'अपने स्कैन इतिहास और AI चैट तक पहुंचने के लिए लॉगिन करें।',
+    mr: 'तुमचा तपासणी इतिहास आणि AI चॅट पाहण्यासाठी साइन इन करा.',
+  },
+  authSignUpSub: {
+    en: 'Join CropGuard AI to protect and track your crops.',
+    hi: 'अपनी फसलों की सुरक्षा और निगरानी के लिए क्रॉपगार्ड AI से जुड़ें।',
+    mr: 'आपल्या पिकांचे संरक्षण आणि नोंदी ठेवण्यासाठी क्रॉपगार्ड AI मध्ये सामील व्हा.',
+  },
+  authFullName: {
+    en: 'Full Name',
+    hi: 'पूरा नाम',
+    mr: 'पूर्ण नाव',
+  },
+  authEmail: {
+    en: 'Email Address',
+    hi: 'ईमेल पता',
+    mr: 'ईमेल पत्ता',
+  },
+  authPassword: {
+    en: 'Password',
+    hi: 'पासवर्ड',
+    mr: 'पासवर्ड',
+  },
+  authSignInBtn: {
+    en: 'Sign In',
+    hi: 'साइन इन करें',
+    mr: 'साइन इन करा',
+  },
+  authSignUpBtn: {
+    en: 'Create Account',
+    hi: 'खाता बनाएं',
+    mr: 'खाते तयार करा',
+  },
+  authSignOut: {
+    en: 'Sign Out',
+    hi: 'साइन आउट',
+    mr: 'साइन आउट',
+  },
+  authNoAccount: {
+    en: "Don't have an account?",
+    hi: 'क्या आपका खाता नहीं है?',
+    mr: 'खाते नाही का?',
+  },
+  authSignUpLink: {
+    en: 'Sign Up',
+    hi: 'रजिस्टर करें',
+    mr: 'नोंदणी करा',
+  },
+  authHaveAccount: {
+    en: 'Already have an account?',
+    hi: 'क्या पहले से खाता है?',
+    mr: 'आधीच खाते आहे का?',
+  },
+  authSignInLink: {
+    en: 'Sign In',
+    hi: 'साइन इन करें',
+    mr: 'साइन इन करा',
+  },
+
 }
 
 export function translate(key: string, lang: Language, fallback?: string): string {
