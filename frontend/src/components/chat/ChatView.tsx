@@ -171,17 +171,20 @@ export function ChatView({ onNavigate, initialPrompt }: ChatViewProps) {
       // Dynamic regional language based on active app language
       recognition.lang = currentLang === 'mr' ? 'mr-IN' : currentLang === 'hi' ? 'hi-IN' : 'en-IN'
 
+      const baseText = inputMessage.trim()
+
       recognition.onstart = () => {
         setIsListening(true)
       }
 
       recognition.onresult = (event: any) => {
-        let transcript = ''
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          transcript += event.results[i][0].transcript
+        let fullTranscript = ''
+        for (let i = 0; i < event.results.length; i++) {
+          fullTranscript += event.results[i][0].transcript
         }
-        if (transcript) {
-          setInputMessage((prev) => (prev ? `${prev} ${transcript}` : transcript))
+        fullTranscript = fullTranscript.trim()
+        if (fullTranscript) {
+          setInputMessage(baseText ? `${baseText} ${fullTranscript}` : fullTranscript)
         }
       }
 
