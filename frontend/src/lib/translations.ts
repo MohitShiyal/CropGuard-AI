@@ -951,6 +951,21 @@ export const TRANSLATIONS: TranslationDictionary = {
     hi: '🛡️ वैधानिक सलाह: सभी सुझाव भा.कृ.अनु.प. (ICAR) पैकेज और CIBRC दिशानिर्देशों के अनुरूप हैं। छिड़काव से पहले तुड़ाई पूर्व अंतराल (PHI) अवश्य जांचें।',
     mr: '🛡️ वैधानिक सल्ला: सर्व शिफारसी आयसीएआर (ICAR) आणि CIBRC नियमांनुसार आहेत. फवारणीपूर्वी काढणीपूर्व कालावधी (PHI) तपासा.',
   },
+  micListening: {
+    en: 'Listening... Speak in English, Hindi or Marathi',
+    hi: 'सुन रहा हूँ... हिंदी या हिंग्लिश में बोलें',
+    mr: 'ऐकत आहे... मराठीत तुमचा प्रश्न बोला',
+  },
+  micStartPrompt: {
+    en: 'Voice Input (Mic)',
+    hi: 'माइक से बोलें',
+    mr: 'माइकने बोला',
+  },
+  readResponse: {
+    en: 'Listen to Reply',
+    hi: 'उत्तर आवाज़ में सुनें',
+    mr: 'उत्तर आवाजात ऐका',
+  },
 }
 
 export function translate(key: string, lang: Language, fallback?: string): string {

@@ -113,24 +113,56 @@ export function CropImpactActionSection({
     const disName = translateDiseaseName(disease, currentLang)
     let speechText = ''
 
-    if (currentLang === 'hi') {
-      speechText = `फसल: ${cropName}। पहचानी गई बीमारी: ${disName}। प्रभावित क्षेत्र: ${affectedArea} प्रतिशत। ${
+    if (currentLang === 'mr') {
+      speechText = `नमस्कार शेतकरी बंधूंनो आणि भगिनींनो. क्रॉपगार्ड एआय द्वारे तुमच्या पिकाची तपासणी केली आहे. पीक आहे ${cropName}. ${
         isHealthy
-          ? 'आपकी फसल पूरी तरह स्वस्थ है।'
-          : isHighRisk
-          ? 'सावधानी बरतें, यह गंभीर स्थिति है। अनुशंसित उपचार तुरंत शुरू करें।'
-          : 'मध्यम लक्षण हैं। जैविक और सस्य प्रबंधन अपनाएं।'
-      } उपचार: ${translatePrescriptionText(impact.flow.recommendedAction, currentLang)}`
-    } else if (currentLang === 'mr') {
-      speechText = `पीक: ${cropName}. ओळखलेला रोग: ${disName}. बाधित क्षेत्र: ${affectedArea} टक्के. ${
+          ? 'आनंदाची बातमी! तुमचे पीक पूर्णपणे निरोगी आणि रोगमुक्त आहे. कोणतीही रासायनिक फवारणी करू नका. वेळेवर पाणी आणि सेंद्रिय खतांचा वापर चालू ठेवा.'
+          : `तपासणीमध्ये ${disName} या रोगाची लक्षणे आढळली आहेत. पानांचे बाधित क्षेत्र सुमारे ${affectedArea} टक्के आहे. धोक्याची पातळी: ${riskBadgeText}. ${
+              isHighRisk
+                ? 'हा प्रादुर्भाव वेगाने पसरू शकतो, त्यामुळे त्वरित उपाय करणे अत्यंत आवश्यक आहे.'
+                : 'सध्या सुरुवातीची लक्षणे आहेत. रासायनिक खर्चाऐवजी नैसर्गिक उपचारांना प्राधान्य द्या.'
+            } आयसीएआर नियमांनुसार तीन पायऱ्यांचे उपाय खालीलप्रमाणे आहेत: पायरी क्रमांक एक - रोगाची लागण झालेली खालची पाने तोडून शेताबाहेर नष्ट करा आणि झाडांच्या फक्त मुळांशी पाणी द्या. पायरी क्रमांक दोन - पाच मिली कडुनिंब अर्क किंवा ट्रायकोडर्मा जैविक बुरशीनाशकाची फवारणी करा. ${
+              affectedArea > 25
+                ? 'पायरी क्रमांक तीन - प्रादुर्भाव जास्त असल्याने CIBRC मान्यताप्राप्त मॅन्कोझेब किंवा कॉपर बुरशीनाशक अडीच ग्रॅम प्रति लिटर पाण्यात मिसळून फवारा. रासायनिक फवारणीनंतर पंधरा दिवस पीक काढणी करू नका.'
+                : ''
+            } ${
+              affectedArea >= 35
+                ? 'गंभीर नुकसान टाळण्यासाठी खालील बटण दाबून जवळच्या कृषी विज्ञान केंद्रातील शास्त्रज्ञांशी संपर्क करा.'
+                : ''
+            }`
+      }`
+    } else if (currentLang === 'hi') {
+      speechText = `नमस्कार किसान भाइयों. क्रॉपगार्ड एआई द्वारा आपकी फसल की जांच की गई है। फसल है ${cropName}। ${
         isHealthy
-          ? 'तुमचे पीक निरोगी आहे.'
-          : isHighRisk
-          ? 'तातडीने काळजी घ्या. शिफारस केलेले उपाय त्वरित करा.'
-          : 'मध्यम लक्षणे आहेत. जैविक उपाय करा.'
-      } उपाय: ${translatePrescriptionText(impact.flow.recommendedAction, currentLang)}`
+          ? 'खुशखबरी! आपकी फसल पूरी तरह स्वस्थ और रोगमुक्त है। किसी भी रासायनिक छिड़काव की आवश्यकता नहीं है। समय पर सिंचाई और जैविक पोषण जारी रखें।'
+          : `जांच में ${disName} के लक्षण पाए गए हैं। पत्तियों का प्रभावित क्षेत्र लगभग ${affectedArea} प्रतिशत है। जोखिम स्तर: ${riskBadgeText}। ${
+              isHighRisk
+                ? 'यह संक्रमण तेजी से फैल सकता है, तुरंत सावधानी बरतें।'
+                : 'यह शुरुआती स्तर है, अनावश्यक रासायनिक खर्च से बचें।'
+            } भाकृअनुप (ICAR) अनुसार अनुशंसित उपाय: पहला चरण - रोगग्रस्त निचली पत्तियों को काटकर खेत से दूर नष्ट करें और केवल जड़ों में पानी दें। दूसरा चरण - 0.5% नीम का तेल या ट्राइकोडर्मा जैविक फफूंदनाशक का छिड़काव करें। ${
+              affectedArea > 25
+                ? 'तीसरा चरण - प्रकोप अधिक होने पर CIBRC पंजीकृत मैंकोजेब (2.5 ग्राम/लीटर) का छिड़काव करें और 15 दिनों तक तुड़ाई न करें।'
+                : ''
+            } ${
+              affectedArea >= 35
+                ? 'अधिक सहायता के लिए नीचे दिए गए बटन से अपने नजदीकी कृषि विज्ञान केंद्र (KVK) वैज्ञानिक को रिपोर्ट भेजें।'
+                : ''
+            }`
+      }`
     } else {
-      speechText = `Crop: ${cropName}. Detected diagnosis: ${disName}. Affected leaf area: ${affectedArea} percent. Risk level: ${riskBadgeText}. Recommended action: ${impact.flow.recommendedAction}`
+      speechText = `Hello Farmer. CropGuard AI diagnostic report for ${cropName}. ${
+        isHealthy
+          ? 'Great news! Your crop is healthy and disease-free. No chemical intervention is needed.'
+          : `Diagnosis detected ${disName} with ${affectedArea}% leaf area affected. Risk level: ${riskBadgeText}. Follow the 3-tier ICAR IPM hierarchy: Step 1: Prune diseased lower foliage and water only at the root zone. Step 2: Apply 0.5% Cold-Pressed Neem Oil or Trichoderma bio-fungicide. ${
+              affectedArea > 25
+                ? 'Step 3: For severe infection, apply CIBRC-registered Mancozeb 75% WP at 2.5g/L with an enforced 15-day Pre-Harvest Interval.'
+                : ''
+            } ${
+              affectedArea >= 35
+                ? 'Severe damage detected. Use the SOS button to dispatch diagnostic metrics to your nearest KVK agricultural scientist.'
+                : ''
+            }`
+      }`
     }
 
     const utterance = new SpeechSynthesisUtterance(speechText)

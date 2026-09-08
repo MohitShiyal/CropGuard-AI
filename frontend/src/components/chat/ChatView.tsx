@@ -14,6 +14,10 @@ import {
   Languages,
   X,
   CloudSun,
+  Mic,
+  MicOff,
+  Volume2,
+  VolumeX,
 } from 'lucide-react'
 import { chatApi } from '@/services/api'
 import type { ConversationItem, ChatMessageItem } from '@/types/prediction'
@@ -40,7 +44,7 @@ const SUGGESTED_PROMPTS = [
 
 export function ChatView({ onNavigate, initialPrompt }: ChatViewProps) {
   const { user } = useAuth()
-  const { t } = useLanguage()
+  const { currentLang, t } = useLanguage()
 
   const [conversations, setConversations] = useState<ConversationItem[]>([])
   const [activeConvId, setActiveConvId] = useState<string | null>(null)
@@ -52,6 +56,11 @@ export function ChatView({ onNavigate, initialPrompt }: ChatViewProps) {
   const [isLoadingMessages, setIsLoadingMessages] = useState(false)
   const [isSending, setIsSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  // Voice States (Mic & Speaker)
+  const [isListening, setIsListening] = useState(false)
+  const [speakingMsgId, setSpeakingMsgId] = useState<string | null>(null)
+  const recognitionRef = useRef<any>(null)
 
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -140,6 +149,84 @@ export function ChatView({ onNavigate, initialPrompt }: ChatViewProps) {
     e.target.value = ''
   }
 
+  // Voice Input (Microphone Speech-to-Text)
+  const toggleSpeechRecognition = () => {
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+    if (!SpeechRecognition) {
+      alert('Voice input is not supported in this browser. Please use Chrome, Edge, or a modern browser.')
+      return
+    }
+
+    if (isListening) {
+      recognitionRef.current?.stop()
+      setIsListening(false)
+      return
+    }
+
+    try {
+      const recognition = new SpeechRecognition()
+      recognition.continuous = false
+      recognition.interimResults = true
+
+      // Dynamic regional language based on active app language
+      recognition.lang = currentLang === 'mr' ? 'mr-IN' : currentLang === 'hi' ? 'hi-IN' : 'en-IN'
+
+      recognition.onstart = () => {
+        setIsListening(true)
+      }
+
+      recognition.onresult = (event: any) => {
+        let transcript = ''
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript
+        }
+        if (transcript) {
+          setInputMessage((prev) => (prev ? `${prev} ${transcript}` : transcript))
+        }
+      }
+
+      recognition.onerror = () => {
+        setIsListening(false)
+      }
+
+      recognition.onend = () => {
+        setIsListening(false)
+      }
+
+      recognitionRef.current = recognition
+      recognition.start()
+    } catch (e) {
+      console.error(e)
+      setIsListening(false)
+    }
+  }
+
+  // Voice Output (Speech Synthesis for Bot replies)
+  const toggleSpeakMessage = (msgId: string, text: string) => {
+    if (!('speechSynthesis' in window)) {
+      alert('Speech synthesis is not supported on this browser.')
+      return
+    }
+
+    if (speakingMsgId === msgId) {
+      window.speechSynthesis.cancel()
+      setSpeakingMsgId(null)
+      return
+    }
+
+    window.speechSynthesis.cancel()
+    const cleanText = text.replace(/[*#_`]/g, '').trim()
+    const utterance = new SpeechSynthesisUtterance(cleanText)
+    utterance.lang = currentLang === 'mr' ? 'mr-IN' : currentLang === 'hi' ? 'hi-IN' : 'en-IN'
+    utterance.rate = 0.92
+
+    utterance.onend = () => setSpeakingMsgId(null)
+    utterance.onerror = () => setSpeakingMsgId(null)
+
+    window.speechSynthesis.speak(utterance)
+    setSpeakingMsgId(msgId)
+  }
+
   const handleSendMessage = async (textOverride?: string) => {
     const textToSend = (textOverride || inputMessage).trim()
     if ((!textToSend && !selectedImage) || isSending) return
@@ -178,11 +265,19 @@ export function ChatView({ onNavigate, initialPrompt }: ChatViewProps) {
       })
       setMessages((prev) => [
         ...prev.filter((m) => m.id !== tempUserMsg.id),
-        { ...res.userMessage, image: currentImgPreview || res.userMessage.image },
+        res.userMessage,
         res.assistantMessage,
       ])
     } catch (err: any) {
-      setError(err.message || 'Failed to send message')
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `err_${Date.now()}`,
+          role: 'assistant',
+          content: `⚠️ Failed to get advice: ${err.message || 'Server error'}. Please try again.`,
+          createdAt: Date.now(),
+        },
+      ])
     } finally {
       setIsSending(false)
     }
@@ -196,267 +291,352 @@ export function ChatView({ onNavigate, initialPrompt }: ChatViewProps) {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6">
-      <div className="relative flex h-[82vh] w-full overflow-hidden rounded-3xl border border-border glass shadow-2xl animate-fade-in">
-        {/* Left Sidebar (Conversations) */}
-        <div className="hidden w-72 flex-col border-r border-border/60 bg-card/40 md:flex">
-          <div className="flex items-center justify-between border-b border-border/60 p-4">
-            <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
-                <Bot className="h-4 w-4" />
-              </span>
-              <span className="font-display text-sm font-bold">Consultations</span>
-            </div>
-            <button
-              type="button"
-              onClick={handleNewConversation}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-secondary text-foreground hover:border-primary/50 transition-colors"
-              title="New Consultation"
-            >
-              <Plus className="h-4 w-4" />
-            </button>
+    <div className="flex h-[calc(100vh-110px)] max-w-7xl mx-auto overflow-hidden rounded-3xl border border-border/80 bg-card/60 shadow-2xl backdrop-blur-xl">
+      {/* Sidebar: Conversation List */}
+      <div className="hidden md:flex w-72 flex-col border-r border-border/60 bg-secondary/30">
+        <div className="flex items-center justify-between p-4 border-b border-border/50">
+          <div className="flex items-center gap-2">
+            <Bot className="h-5 w-5 text-primary" />
+            <h3 className="font-display font-bold text-sm text-foreground">AI Krishi Assistant</h3>
           </div>
-
-          <div className="flex-1 overflow-y-auto p-2 space-y-1">
-            {conversations.map((conv) => (
-              <div
-                key={conv.id}
-                onClick={() => selectConversation(conv.id)}
-                className={cn(
-                  'group flex items-center justify-between rounded-xl px-3 py-2.5 text-xs transition-colors cursor-pointer',
-                  activeConvId === conv.id
-                    ? 'bg-primary/15 font-semibold text-primary'
-                    : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
-                )}
-              >
-                <div className="flex items-center gap-2 truncate">
-                  <MessageSquare className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{conv.title}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={(e) => handleDeleteConversation(conv.id, e)}
-                  className="opacity-0 group-hover:opacity-100 hover:text-destructive p-1"
-                >
-                  <Trash2 className="h-3 w-3" />
-                </button>
-              </div>
-            ))}
-          </div>
+          <button
+            type="button"
+            onClick={handleNewConversation}
+            className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+            title="New Chat"
+          >
+            <Plus className="h-4 w-4" />
+          </button>
         </div>
 
-        {/* Right Chat Panel */}
-        <div className="flex flex-1 flex-col bg-background/50">
-          {/* Header Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 px-6 py-3.5">
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/20 text-primary">
-                <Sparkles className="h-4 w-4" />
-              </div>
-              <div>
-                <h4 className="font-display text-sm font-bold text-foreground">
-                  CropGuard AI · Agriculture & Weather Assistant
-                </h4>
-                <p className="text-[11px] text-muted-foreground">
-                  24/7 Expert advice on weather forecasts, crops, diseases, fertilizers & irrigation
-                </p>
-              </div>
-            </div>
-
-            {/* Language Selector Dropdown */}
-            <div className="flex items-center gap-2">
-              <span className="hidden sm:inline-flex items-center gap-1 text-xs text-muted-foreground">
-                <Languages className="h-3.5 w-3.5" /> Language:
-              </span>
-              <div className="flex rounded-xl border border-border bg-secondary/70 p-0.5 text-xs">
-                {(['auto', 'english', 'hindi', 'hinglish'] as const).map((l) => (
-                  <button
-                    key={l}
-                    type="button"
-                    onClick={() => setSelectedLanguage(l)}
-                    className={cn(
-                      'rounded-lg px-2.5 py-1 text-[11px] font-semibold capitalize transition-all',
-                      selectedLanguage === l
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground'
-                    )}
-                  >
-                    {l === 'auto' ? 'Auto' : l === 'hindi' ? 'हिन्दी' : l === 'hinglish' ? 'Hinglish' : 'English'}
-                  </button>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                onClick={handleNewConversation}
-                className="inline-flex md:hidden items-center gap-1 rounded-full border border-border px-3 py-1 text-xs text-foreground"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                New
-              </button>
-            </div>
-          </div>
-
-          {/* Quick Suggestion Pills */}
-          <div className="flex gap-2 overflow-x-auto border-b border-border/30 bg-card/30 px-4 py-2 text-xs no-scrollbar">
-            {SUGGESTED_PROMPTS.map((p, idx) => (
+        {/* Suggested Quick Topics */}
+        <div className="p-3 border-b border-border/40">
+          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-2">
+            Quick Topics
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {SUGGESTED_PROMPTS.slice(0, 4).map((p, idx) => (
               <button
                 key={idx}
                 type="button"
                 onClick={() => handleSendMessage(p.text)}
-                className="shrink-0 rounded-full border border-border/60 bg-secondary/50 px-3 py-1 text-[11px] text-muted-foreground transition-colors hover:border-primary hover:bg-primary/10 hover:text-foreground"
+                className="rounded-lg border border-border/60 bg-card/50 px-2 py-1 text-[11px] text-muted-foreground hover:border-primary/40 hover:text-foreground transition-colors truncate max-w-full"
               >
                 {p.label}
               </button>
             ))}
           </div>
+        </div>
 
-          {/* Messages Feed */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
-            {isLoadingMessages ? (
-              <div className="flex h-full items-center justify-center text-muted-foreground gap-2">
-                <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                <span className="text-xs">Loading consultation messages...</span>
+        {/* Conversation History List */}
+        <div className="flex-1 overflow-y-auto p-2 space-y-1">
+          {conversations.length === 0 ? (
+            <p className="p-4 text-center text-xs text-muted-foreground">No chats yet. Start a consultation!</p>
+          ) : (
+            conversations.map((conv) => (
+              <div
+                key={conv.id}
+                onClick={() => selectConversation(conv.id)}
+                className={cn(
+                  'group flex items-center justify-between rounded-xl px-3 py-2.5 text-xs transition-all cursor-pointer',
+                  activeConvId === conv.id
+                    ? 'bg-primary/15 text-primary font-semibold border border-primary/30'
+                    : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
+                )}
+              >
+                <div className="flex items-center gap-2 truncate">
+                  <MessageSquare className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{conv.title || 'Crop Advice'}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={(e) => handleDeleteConversation(conv.id, e)}
+                  className="opacity-0 group-hover:opacity-100 p-1 text-muted-foreground hover:text-rose-400 transition-opacity"
+                  title="Delete chat"
+                >
+                  <Trash2 className="h-3 w-3" />
+                </button>
               </div>
-            ) : (
-              messages.map((msg) => {
-                const isUser = msg.role === 'user'
-                const timeStr = new Date(msg.createdAt).toLocaleTimeString(undefined, {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })
+            ))
+          )}
+        </div>
+      </div>
 
-                return (
-                  <div
-                    key={msg.id}
-                    className={cn('flex gap-3', isUser ? 'justify-end' : 'justify-start')}
+      {/* Main Chat Area */}
+      <div className="flex flex-1 flex-col overflow-hidden bg-card/40">
+        {/* Chat Header */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/50 bg-secondary/20 p-3 sm:px-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/20 text-primary">
+              <Bot className="h-5 w-5" />
+            </div>
+            <div>
+              <h4 className="font-display text-sm sm:text-base font-bold text-foreground flex items-center gap-2">
+                Krishi AI Agronomist
+                <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
+                  Bhashini Enabled
+                </span>
+              </h4>
+              <p className="text-[11px] text-muted-foreground">
+                24/7 Crop Doctor • Hinglish, Hindi, Marathi & English
+              </p>
+            </div>
+          </div>
+
+          {/* Language Selector */}
+          <div className="flex items-center gap-2">
+            <Languages className="h-4 w-4 text-muted-foreground hidden sm:block" />
+            <select
+              value={selectedLanguage}
+              onChange={(e: any) => setSelectedLanguage(e.target.value)}
+              className="rounded-xl border border-border/80 bg-secondary/80 px-2.5 py-1 text-xs text-foreground focus:border-primary focus:outline-none"
+            >
+              <option value="auto">🌐 Auto Detect</option>
+              <option value="hinglish">🇮🇳 Hinglish</option>
+              <option value="hindi">🇮🇳 हिन्दी</option>
+              <option value="english">🇬🇧 English</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Message Feed */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+          {isLoadingMessages ? (
+            <div className="flex h-full items-center justify-center">
+              <Loader2 className="h-6 w-6 animate-spin text-primary" />
+            </div>
+          ) : messages.length === 0 ? (
+            <div className="flex h-full flex-col items-center justify-center text-center p-6 animate-fade-in">
+              <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-primary/10 text-primary mb-4">
+                <Sparkles className="h-8 w-8" />
+              </div>
+              <h3 className="font-display text-lg font-bold text-foreground">Ask Krishi AI Anything</h3>
+              <p className="mt-1 text-xs text-muted-foreground max-w-sm">
+                Speak or type in Hindi, Marathi, Hinglish, or English. You can even attach photos of diseased leaves!
+              </p>
+
+              {/* Quick Prompts */}
+              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2 w-full max-w-md">
+                {SUGGESTED_PROMPTS.slice(0, 4).map((p, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => handleSendMessage(p.text)}
+                    className="rounded-2xl border border-border/80 bg-secondary/40 p-3 text-left text-xs text-muted-foreground hover:border-primary/50 hover:bg-secondary hover:text-foreground transition-all"
                   >
-                    {!isUser && (
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/20 text-primary">
-                        <Bot className="h-4 w-4" />
+                    <span className="font-semibold block text-foreground mb-0.5">{p.label}</span>
+                    <span className="text-[11px] truncate block opacity-80">{p.text}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            messages.map((msg) => {
+              const isUser = msg.role === 'user'
+              const timeStr = new Date(msg.createdAt).toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit',
+              })
+
+              return (
+                <div
+                  key={msg.id}
+                  className={cn('flex gap-3', isUser ? 'justify-end' : 'justify-start')}
+                >
+                  {!isUser && (
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/20 text-primary">
+                      <Bot className="h-4 w-4" />
+                    </div>
+                  )}
+
+                  <div
+                    className={cn(
+                      'relative max-w-[85%] sm:max-w-xl rounded-3xl p-4 text-xs sm:text-sm leading-relaxed shadow-md',
+                      isUser
+                        ? 'rounded-tr-none bg-primary text-primary-foreground'
+                        : 'rounded-tl-none border border-border/60 bg-secondary/50 text-foreground'
+                    )}
+                  >
+                    {msg.image && (
+                      <div className="mb-3 overflow-hidden rounded-2xl border border-border/60">
+                        <img
+                          src={resolveImageUrl(msg.image)}
+                          alt="Attached leaf"
+                          className="h-36 w-full object-cover"
+                        />
                       </div>
                     )}
+                    <div className="whitespace-pre-wrap">{msg.content}</div>
 
                     <div
                       className={cn(
-                        'max-w-[85%] rounded-2xl p-4 text-xs sm:text-sm leading-relaxed shadow-sm',
-                        isUser
-                          ? 'bg-primary text-primary-foreground rounded-tr-none'
-                          : 'border border-border/80 bg-card/80 text-foreground rounded-tl-none whitespace-pre-wrap'
+                        'mt-2 flex items-center justify-between text-[10px]',
+                        isUser ? 'text-primary-foreground/70' : 'text-muted-foreground'
                       )}
                     >
-                      {msg.image && (
-                        <div className="mb-2.5 max-w-xs overflow-hidden rounded-xl border border-border shadow-sm">
-                          <img
-                            src={msg.image.startsWith('/') ? msg.image : msg.image}
-                            alt="Attached leaf"
-                            className="h-36 w-full object-cover"
-                          />
-                        </div>
+                      {!isUser ? (
+                        <button
+                          type="button"
+                          onClick={() => toggleSpeakMessage(msg.id, msg.content)}
+                          className={cn(
+                            'inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-semibold transition-colors',
+                            speakingMsgId === msg.id
+                              ? 'bg-rose-500/20 text-rose-400'
+                              : 'bg-secondary hover:bg-secondary/80 text-muted-foreground hover:text-foreground'
+                          )}
+                          title="Listen to response (Bhashini Voice)"
+                        >
+                          {speakingMsgId === msg.id ? (
+                            <>
+                              <VolumeX className="h-3 w-3" />
+                              <span>Stop Voice</span>
+                            </>
+                          ) : (
+                            <>
+                              <Volume2 className="h-3 w-3" />
+                              <span>{t('readResponse', 'Listen')}</span>
+                            </>
+                          )}
+                        </button>
+                      ) : (
+                        <div />
                       )}
-                      <div>{msg.content}</div>
-                      <div
-                        className={cn(
-                          'mt-1.5 text-[10px] text-right',
-                          isUser ? 'text-primary-foreground/70' : 'text-muted-foreground'
-                        )}
-                      >
-                        {timeStr}
-                      </div>
+                      <span>{timeStr}</span>
                     </div>
-
-                    {isUser && (
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
-                        <User className="h-4 w-4" />
-                      </div>
-                    )}
                   </div>
-                )
-              })
-            )}
 
-            {isSending && (
-              <div className="flex gap-3 justify-start items-center">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/20 text-primary">
-                  <Bot className="h-4 w-4" />
+                  {isUser && (
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
+                      <User className="h-4 w-4" />
+                    </div>
+                  )}
                 </div>
-                <div className="rounded-2xl rounded-tl-none border border-border bg-card p-3 text-xs flex items-center gap-2 text-muted-foreground">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
-                  <span>CropGuard AI is generating advice...</span>
-                </div>
-              </div>
-            )}
+              )
+            })
+          )}
 
-            <div ref={messagesEndRef} />
-          </div>
-
-          {/* Attached Image Preview Banner */}
-          {imagePreview && (
-            <div className="flex items-center gap-3 border-t border-border/40 bg-card/40 px-4 py-2">
-              <div className="relative h-12 w-12 overflow-hidden rounded-xl border border-primary">
-                <img src={imagePreview} alt="Attached" className="h-full w-full object-cover" />
+          {isSending && (
+            <div className="flex gap-3 justify-start items-center">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/20 text-primary">
+                <Bot className="h-4 w-4" />
               </div>
-              <p className="text-xs text-muted-foreground flex-1 truncate">Leaf image attached for analysis</p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedImage(null)
-                  setImagePreview(null)
-                }}
-                className="rounded-full p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <div className="rounded-2xl rounded-tl-none border border-border bg-card p-3 text-xs flex items-center gap-2 text-muted-foreground">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+                <span>CropGuard AI is generating agronomic advice...</span>
+              </div>
             </div>
           )}
 
-          {/* Input Box */}
-          <div className="border-t border-border/60 bg-card/30 p-3 sm:p-4">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={handleImageSelect}
+          <div ref={messagesEndRef} />
+        </div>
+
+        {/* Attached Image Preview Banner */}
+        {imagePreview && (
+          <div className="flex items-center gap-3 border-t border-border/40 bg-card/40 px-4 py-2">
+            <div className="relative h-12 w-12 overflow-hidden rounded-xl border border-primary">
+              <img src={imagePreview} alt="Attached" className="h-full w-full object-cover" />
+            </div>
+            <p className="text-xs text-muted-foreground flex-1 truncate">Leaf image attached for analysis</p>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedImage(null)
+                setImagePreview(null)
+              }}
+              className="rounded-full p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+
+        {/* Voice Listening Active Indicator Banner */}
+        {isListening && (
+          <div className="flex items-center justify-between border-t border-rose-500/40 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-400 animate-pulse">
+            <div className="flex items-center gap-2">
+              <Mic className="h-4 w-4" />
+              <span>{t('micListening', 'Listening... Speak in English, Hindi, or Marathi')}</span>
+            </div>
+            <button
+              type="button"
+              onClick={toggleSpeechRecognition}
+              className="rounded-md bg-rose-500/20 px-2 py-0.5 text-[10px] uppercase tracking-wide hover:bg-rose-500/30"
+            >
+              Stop
+            </button>
+          </div>
+        )}
+
+        {/* Input Box with Mic and Attachments */}
+        <div className="border-t border-border/60 bg-card/30 p-3 sm:p-4">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={handleImageSelect}
+          />
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              handleSendMessage()
+            }}
+            className="relative flex items-end gap-2"
+          >
+            {/* Attachment Button */}
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-border bg-secondary text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors"
+              title="Attach Leaf Photo"
+            >
+              <Paperclip className="h-4 w-4" />
+            </button>
+
+            {/* Voice Mic Button (Bhashini Speech Recognition) */}
+            <button
+              type="button"
+              onClick={toggleSpeechRecognition}
+              className={cn(
+                'flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border transition-all',
+                isListening
+                  ? 'border-rose-500 bg-rose-500 text-white shadow-lg animate-pulse'
+                  : 'border-border bg-secondary text-muted-foreground hover:text-primary hover:border-primary/50'
+              )}
+              title={t('micStartPrompt', 'Voice Input (Mic)')}
+            >
+              {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+            </button>
+
+            <textarea
+              value={inputMessage}
+              onChange={(e) => setInputMessage(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder={
+                currentLang === 'mr'
+                  ? 'मराठी, हिंदी किंवा इंग्रजीत विचारा: उदा. "टोमॅटो करपा उपाय", "उद्या पाऊस पडेल का?"...'
+                  : currentLang === 'hi'
+                  ? 'हिंदी या हिंग्लिश में पूछें: उदा. "कल बारिश होगी क्या?", "टमाटर का झुलसा रोग उपाय"...'
+                  : 'Ask in English, हिन्दी, or Marathi: e.g. "kal barish hogi kya?", "tomato blight treatment"...'
+              }
+              rows={1}
+              className="max-h-32 min-h-[44px] flex-1 resize-none rounded-2xl border border-border bg-secondary/60 py-3 pl-4 pr-10 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
             />
 
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                handleSendMessage()
-              }}
-              className="relative flex items-end gap-2"
+            <button
+              type="submit"
+              disabled={(!inputMessage.trim() && !selectedImage) || isSending}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm transition-transform hover:scale-105 active:scale-95 disabled:opacity-40"
             >
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-border bg-secondary text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors"
-                title="Attach Leaf Photo"
-              >
-                <Paperclip className="h-4 w-4" />
-              </button>
-
-              <textarea
-                value={inputMessage}
-                onChange={(e) => setInputMessage(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder="Ask in English, हिन्दी, or Hinglish: e.g. 'kal barish hogi kya?', 'tomato blight treatment', 'gehu me khad'..."
-                rows={1}
-                className="max-h-32 min-h-[44px] flex-1 resize-none rounded-2xl border border-border bg-secondary/60 py-3 pl-4 pr-10 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-              />
-
-              <button
-                type="submit"
-                disabled={(!inputMessage.trim() && !selectedImage) || isSending}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm transition-transform hover:scale-105 active:scale-95 disabled:opacity-40"
-              >
-                {isSending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-              </button>
-            </form>
-            <p className="mt-1.5 text-center text-[10px] text-muted-foreground">
-              Press <b>Enter</b> to send, <b>Shift + Enter</b> for new line
-            </p>
-          </div>
+              {isSending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+            </button>
+          </form>
+          <p className="mt-1.5 text-center text-[10px] text-muted-foreground">
+            {currentLang === 'mr'
+              ? 'संदेश पाठवण्यासाठी Enter दाबा, बोलण्यासाठी माइक आयकॉनवर क्लिक करा'
+              : 'Press Enter to send, click Microphone to speak in Hindi/Marathi'}
+          </p>
         </div>
       </div>
     </div>
