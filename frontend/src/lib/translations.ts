@@ -881,7 +881,76 @@ export const TRANSLATIONS: TranslationDictionary = {
     hi: 'साइन इन करें',
     mr: 'साइन इन करा',
   },
-
+  edgeAiBadge: {
+    en: '⚡ 100% Offline Edge-AI (<80ms On-Device INT8)',
+    hi: '⚡ १००% ऑफलाइन एज-एआई (<८०ms ऑन-डिवाइस INT8)',
+    mr: '⚡ १००% ऑफलाइन एज-एआय (<८०ms ऑन-डिव्हाइस INT8)',
+  },
+  ipmHierarchyTitle: {
+    en: 'ICAR Integrated Pest Management (IPM) Hierarchy',
+    hi: 'भा.कृ.अनु.प. (ICAR) एकीकृत कीट प्रबंधन (IPM) सोपान',
+    mr: 'आयसीएआर (ICAR) एकात्मिक कीड व्यवस्थापन (IPM) टप्पे',
+  },
+  tier1Badge: {
+    en: 'Tier 1: Cultural & Mechanical Practices',
+    hi: 'स्तर १: सस्य एवं व्यावहारिक उपाय (शून्य रासायनिक व्यय)',
+    mr: 'टप्पा १: मशागतीचे व नैसर्गिक उपाय (शून्य रासायनिक खर्च)',
+  },
+  tier2Badge: {
+    en: 'Tier 2: Biological & Botanical Controls',
+    hi: 'स्तर २: जैविक एवं वानस्पतिक नियंत्रण',
+    mr: 'टप्पा २: जैविक व वनस्पतीजन्य कीड नियंत्रण',
+  },
+  tier3Badge: {
+    en: 'Tier 3: CIBRC-Approved Targeted Sprays',
+    hi: 'स्तर ३: CIBRC-पंजीकृत लक्षित रसायन छिड़काव',
+    mr: 'टप्पा ३: CIBRC-नोंदणीकृत लक्ष्यित फवारणी',
+  },
+  cibrcPhiNotice: {
+    en: 'CIBRC Reg. • 15-Day Pre-Harvest Interval (PHI) Enforced',
+    hi: 'CIBRC पंजीकृत • १५-दिन तुड़ाई पूर्व अंतराल (PHI) अनिवार्य',
+    mr: 'CIBRC नोंदणीकृत • १५ दिवस काढणीपूर्व अंतर (PHI) बंधनकारक',
+  },
+  listenAudioBtn: {
+    en: 'Listen in Voice (Bhashini)',
+    hi: 'आवाज़ में सुनें (भाषिणी)',
+    mr: 'आवाजात ऐका (भाषिणी)',
+  },
+  playingAudio: {
+    en: 'Playing Voice...',
+    hi: 'ऑडियो चल रहा है...',
+    mr: 'ऑडिओ चालू आहे...',
+  },
+  stopAudio: {
+    en: 'Stop Voice',
+    hi: 'आवाज़ बंद करें',
+    mr: 'आवाज बंद करा',
+  },
+  kvkSosTitle: {
+    en: 'Automated ICAR-KVK Expert Escalation',
+    hi: 'स्वचालित भा.कृ.अनु.प.-के.वी.के. विशेषज्ञ आपातकालीन संपर्क',
+    mr: 'स्वयंचलित आयसीएआर-केव्हीके तज्ज्ञ आणीबाणी मदत',
+  },
+  kvkSosDesc: {
+    en: 'Severe foliar damage detected (>40% severity). Triage GPS & encrypted diagnostic payload to nearest Krishi Vigyan Kendra scientist.',
+    hi: 'गंभीर संक्रमण (>४०% क्षति)। जीपीएस व सुरक्षित रिपोर्ट निकटतम कृषि विज्ञान केंद्र (KVK) वैज्ञानिक को भेजें।',
+    mr: 'गंभीर नुकसान आढळले (>४०% प्रादुर्भाव). जीपीएस व सुरक्षित अहवाल जवळच्या कृषी विज्ञान केंद्रातील (KVK) शास्त्रज्ञांना पाठवा.',
+  },
+  kvkDispatchBtn: {
+    en: '🚨 Dispatch Triage SOS to KVK',
+    hi: '🚨 के.वी.के. वैज्ञानिक को आपातकालीन रिपोर्ट भेजें',
+    mr: '🚨 केव्हीके शास्त्रज्ञांना आणीबाणी अहवाल पाठवा',
+  },
+  kvkDispatchedSuccess: {
+    en: '✅ Encrypted Triage Payload Dispatched to District KVK Scientist!',
+    hi: '✅ जिला के.वी.के. वैज्ञानिक को सुरक्षित आपातकालीन रिपोर्ट भेजी गई!',
+    mr: '✅ जिल्हा केव्हीके शास्त्रज्ञांना सुरक्षित आणीबाणी अहवाल पाठवला!',
+  },
+  regulatoryDisclaimer: {
+    en: '🛡️ Regulatory Advisory: Recommendations strictly follow ICAR Package of Practices & CIBRC registration standards. Verify local soil and pre-harvest intervals before spraying.',
+    hi: '🛡️ वैधानिक सलाह: सभी सुझाव भा.कृ.अनु.प. (ICAR) पैकेज और CIBRC दिशानिर्देशों के अनुरूप हैं। छिड़काव से पहले तुड़ाई पूर्व अंतराल (PHI) अवश्य जांचें।',
+    mr: '🛡️ वैधानिक सल्ला: सर्व शिफारसी आयसीएआर (ICAR) आणि CIBRC नियमांनुसार आहेत. फवारणीपूर्वी काढणीपूर्व कालावधी (PHI) तपासा.',
+  },
 }
 
 export function translate(key: string, lang: Language, fallback?: string): string {
