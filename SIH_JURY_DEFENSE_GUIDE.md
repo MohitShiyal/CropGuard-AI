@@ -15,19 +15,19 @@
 
 ---
 
-## 1. 3-Speaker 6-Slide Presentation Script
+## 1. 3-Speaker 6-Slide Presentation Script (4.5 Minutes)
 
 ### 👥 Speaker Allocation
-- **Speaker 1 (00:00 – 01:30):** Slide 1 (Title/Vision) + Slide 2 (Solution Pipeline)
-- **Speaker 2 (01:30 – 03:00):** Slide 3 (Edge-AI Tech) + Slide 4 (Field Feasibility & Optics)
-- **Speaker 3 (03:00 – 04:30):** Slide 5 (Economic ROI) + Slide 6 (Agronomic Governance & Live Prototype)
+- **1. Heeya (00:00 – 01:30):** Slide 1 (Title/Vision) + Slide 2 (Solution Pipeline)
+- **2. Mahek (01:30 – 03:00):** Slide 3 (Edge-AI Tech) + Slide 4 (Field Feasibility & Optics)
+- **3. Mohit (03:00 – 04:30):** Slide 5 (Economic ROI) + Slide 6 (Agronomic Governance & Live Prototype)
 
 ---
 
-### 🎙️ SPEAKER 1 (Slides 1 & 2)
+### 🎙️ SPEAKER 1: HEEYA (Slides 1 & 2)
 
 #### **SLIDE 1: Title & Vision**
-> *"Respected Grand Jury Members,*
+> *"Respected Grand Jury Members and Fellow Innovators,*
 > 
 > *Across 140 million smallholder farmers in India, crop disease causes over ₹50,000 Crores of annual harvest loss. Existing solutions like Plantix or cloud-based AI tools fail where it matters most: at the actual farm boundary. They require continuous 4G internet, hallucinate illegal pesticide dosages, and exclude illiterate farmers who cannot type in a chatbot.*
 > 
@@ -45,14 +45,14 @@
 > * **3. UNDERSTAND:** A transparent visual impact section explains 'What happens if left unmanaged' without confusing medical jargon.
 > * **4. ASSIST:** Directly connects the farmer to dynamic ICAR-approved remedies and our regional chatbot.
 > 
-> *I now invite **Speaker 2** to break down our deep-tech engineering and field feasibility."*
+> *To explain the deep-tech engineering and offline edge capabilities under the hood, I now invite **Mahek**."*
 
 ---
 
-### 🎙️ SPEAKER 2 (Slides 3 & 4)
+### 🎙️ SPEAKER 2: MAHEK (Slides 3 & 4)
 
 #### **SLIDE 3: Technical Approach & Dual-Analysis Architecture**
-> *"Thank you, Speaker 1. Respected Jury, let us look at the engineering under the hood:*
+> *"Thank you, Heeya. Respected Jury, let us look at the engineering under the hood:*
 > 
 > * **1. 100% Offline Edge-AI Inference:** Cloud backends fail in rural dark zones. We quantize our vision models into **INT8 ONNX and TFLite** runtimes. This shrinks the footprint to **under 11MB**, executing locally on a budget ₹6,000 Android smartphone in **under 80 milliseconds** with **zero internet consumption**.
 > * **2. Dual-Analysis Severity Calculation:** We isolate diseased lesions from healthy leaf tissue and compute:
@@ -66,14 +66,14 @@
 > * **Camera Blur & Surface Dust:** Our models are trained with aggressive synthetic augmentations — simulating mud splatters and hand tremors — ensuring severity estimates remain stable within $\pm 2.5\%$.
 > * **True Rural Viability:** Because inference is 100% local, the marginal computing cost per scan is **₹0.00**.
 > 
-> *I now hand over to **Speaker 3** to present our economic impact, regulatory defense, and live prototype."*
+> *I now hand over to **Mohit** to present our economic impact, regulatory defense, and live prototype."*
 
 ---
 
-### 🎙️ SPEAKER 3 (Slides 5 & 6)
+### 🎙️ SPEAKER 3: MOHIT (Slides 5 & 6)
 
 #### **SLIDE 5: Socio-Economic Impact & The ₹4,200/Acre Advantage**
-> *"Thank you, Speaker 2.*
+> *"Thank you, Mahek.*
 > 
 > *Slide 5 illustrates our measurable economic and environmental impact:*
 > 
@@ -90,6 +90,7 @@
 > * **2. Bhashini Speech-to-Speech:** Over 60% of rural farmers cannot type. Our Bhashini voice engine allows farmers to speak and listen in **Hindi, Marathi, or English**.
 > * **3. Automated KVK SOS Escalation:** When severity exceeds **40%**, the system auto-packages GPS coordinates and compressed imagery directly to the nearest **Krishi Vigyan Kendra (KVK)** scientist for human-in-the-loop intervention.
 > 
+> *(Transitioning to Live Screen)*  
 > *CropGuard AI is field-resilient, scientifically validated, and ready to protect India's crops. Thank you, and we welcome your questions!"*
 
 ---
