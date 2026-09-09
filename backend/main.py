@@ -145,6 +145,16 @@ def normalize_disease_for_recommendations(disease_name: str) -> str:
     return re.sub(r'[\s\-]+', '_', disease_name.strip().lower())
 
 
+@app.get("/")
+def root_check():
+    return {
+        "status": "ok",
+        "service": "CropGuard AI API",
+        "version": "2.3.0",
+        "message": "CropGuard AI Backend is running live."
+    }
+
+
 @app.get("/api/health")
 def health_check():
     return {
