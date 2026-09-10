@@ -253,6 +253,25 @@ def login(req: LoginRequest, db: Session = Depends(get_db)):
     }
 
 
+class ResetPasswordRequest(BaseModel):
+    email: str
+    new_password: str
+
+
+@app.post("/api/auth/reset-password")
+def reset_password(req: ResetPasswordRequest, db: Session = Depends(get_db)):
+    """Reset password for any user account."""
+    email = req.email.strip().lower()
+    if not req.new_password or len(req.new_password) < 6:
+        raise HTTPException(status_code=400, detail="Password must be at least 6 characters.")
+    user = db.query(User).filter(User.email == email).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found.")
+    user.password_hash = hash_password(req.new_password)
+    db.commit()
+    return {"status": "ok", "message": f"Password for {email} has been updated successfully."}
+
+
 @app.get("/api/auth/me", response_model=UserProfileResponse)
 def get_me(current_user: User = Depends(get_current_user)):
     """Retrieve authenticated user profile."""
