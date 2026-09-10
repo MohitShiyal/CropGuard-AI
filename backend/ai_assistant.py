@@ -68,7 +68,16 @@ def answer_weather_question(user_query: str, lang: str, weather_ctx: dict, user_
     # 1. Rain questions: "kal barish hogi kya", "will it rain", "kitni barish hogi"
     if any(k in q_low for k in ["barish", "baarish", "rain", "precipitation", "बारिश", "बरसात", "वर्षा"]):
         if tom_rain_prob >= 50 or tom_precip >= 5.0:
-            if lang == "hindi":
+            if lang == "marathi":
+                return f"""🌦️ **हवामान अंदाज ({loc_name})**:
+होय, तुमच्या भागात उद्या **{tom_rain_prob}% पावसाची शक्यता** आहे (अपेक्षित पाऊस: {tom_precip} मिमी).
+
+🌾 **{user_crop} पिकासाठी सल्ला**:
+1. **पाणी देणे थांबवा**: आज आणि उद्या कोणतेही अतिरिक्त सिंचन करू नका.
+2. **पाण्याचा निचरा तपासा**: शेतात पाणी साचू नये म्हणून निचरा नाल्या मोकळ्या करा.
+3. **खत व फवारणी टाळा**: पावसापूर्वी युरिया खत किंवा औषध फवारणी करू नका, अन्यथा ते वाहून जाईल.
+4. **पावसानंतर काळजी**: पानांवर करपा किंवा डाग आढळल्यास प्रतिबंधात्मक उपाय करा."""
+            elif lang == "hindi":
                 return f"""🌦️ **मौसम पूर्वानुमान ({loc_name})**:
 हाँ, आपके क्षेत्र में कल **{tom_rain_prob}% बारिश की संभावना** है (अनुमानित वर्षा: {tom_precip} मिमी, मौसम: {tom.get('condition_hindi', 'बारिश')})।
 
@@ -99,7 +108,12 @@ Yes, there is a **{tom_rain_prob}% chance of rain** tomorrow with approximately 
 4. **Post-Rain Monitoring**: Inspect lower leaves for water-soaked fungal spots once the weather clears."""
 
         else:
-            if lang == "hindi":
+            if lang == "marathi":
+                return f"""🌤️ **हवामान अंदाज ({loc_name})**:
+उद्या तुमच्या भागात मुसळधार पावसाची शक्यता **फारच कमी ({tom_rain_prob}%)** आहे. हवामान कोरडे/अंशतः ढगाळ राहील (कमाल तापमान: {tom_temp}°C).
+
+🌾 **सल्ला**: तुम्ही नियमित पाणी व्यवस्थापन आणि ठरलेली कामे सुरू ठेवू शकता."""
+            elif lang == "hindi":
                 return f"""🌤️ **मौसम पूर्वानुमान ({loc_name})**:
 कल आपके क्षेत्र में भारी बारिश की संभावना **बहुत कम ({tom_rain_prob}%)** है। मौसम मुख्यतः **{tom.get('condition_hindi', 'साफ/आंशिक बादल')}** रहेगा (अधिकतम तापमान: {tom_temp}°C)।
 
@@ -118,14 +132,22 @@ Low probability of significant rain tomorrow (**{tom_rain_prob}% chance**). Fore
     # 2. Fertilizer before rain: "kal fertilizer dalu kya", "khad dalna chahiye kya"
     if any(k in q_low for k in ["fertilizer", "khaad", "khad", "urea", "खाद"]):
         if tom_rain_prob >= 40:
-            if lang == "hindi":
+            if lang == "marathi":
+                return f"""⚠️ **खत व हवामान सल्ला**:
+उद्या पावसाची शक्यता ({tom_rain_prob}%) असल्याने, **सध्या युरिया किंवा फवारणी खते देणे टाळा**. पाऊस थांबल्यानंतरच खते द्या."""
+            elif lang == "hindi":
                 return f"""⚠️ **खाद एवं मौसम सलाह**:
 कल बारिश की संभावना ({tom_rain_prob}%) को देखते हुए, **अभी यूरिया या फोलियर स्प्रे न करें**। तेज बारिश से पोषक तत्व बह (leach) सकते हैं। बारिश रुकने और धूप निकलने के बाद ही खाद दें।"""
             else:
                 return f"""⚠️ **Fertilizer & Weather Advisory**:
 Kal baarish ki possibility ({tom_rain_prob}%) hai, isliye **aaj granular Urea ya foliar spray avoid karein** taaki khad paani ke sath wash na ho. Baarish nikalne ke baad spray karein."""
         else:
-            if lang == "hindi":
+            if lang == "marathi":
+                return f"""🌤️ **हवामान अंदाज ({loc_name})**:
+उद्या तुमच्या भागात मुसळधार पावसाची शक्यता **फारच कमी ({tom_rain_prob}%)** आहे. हवामान कोरडे/अंशतः ढगाळ राहील (कमाल तापमान: {tom_temp}°C).
+
+🌾 **सल्ला**: तुम्ही नियमित पाणी व्यवस्थापन आणि ठरलेली कामे सुरू ठेवू शकता."""
+            elif lang == "hindi":
                 return f"""✅ **खाद सलाह**: मौसम साफ रहने का अनुमान है। आप सुबह के समय NPK या निर्धारित खाद दे सकते हैं और उसके बाद हल्की सिंचाई करें।"""
             else:
                 return f"""✅ **Fertilizer Advice**: Mausam anukool hai. Aap subah NPK ya prescribed khaad de sakte hain aur uske baad light watering karein."""

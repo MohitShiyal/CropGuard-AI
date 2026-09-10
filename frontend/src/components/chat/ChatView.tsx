@@ -392,11 +392,12 @@ export function ChatView({ onNavigate, initialPrompt }: ChatViewProps) {
             <select
               value={selectedLanguage}
               onChange={(e: any) => setSelectedLanguage(e.target.value)}
-              className="rounded-xl border border-border/80 bg-secondary/80 px-2.5 py-1 text-xs text-foreground focus:border-primary focus:outline-none"
+              className="rounded-xl border border-border/80 bg-secondary/80 px-2.5 py-1 text-xs font-medium text-foreground focus:border-primary focus:outline-none"
             >
               <option value="auto">🌐 Auto Detect</option>
+              <option value="marathi">🇮🇳 मराठी (Marathi)</option>
+              <option value="hindi">🇮🇳 हिन्दी (Hindi)</option>
               <option value="hinglish">🇮🇳 Hinglish</option>
-              <option value="hindi">🇮🇳 हिन्दी</option>
               <option value="english">🇬🇧 English</option>
             </select>
           </div>
