@@ -7,6 +7,12 @@ import type {
   ChatMessageItem,
   WeatherData,
   WeatherAlertItem,
+  AcreFieldScanResponse,
+  AcreZoneDetail,
+  PestTrapScanResponse,
+  KVKReferralTicket,
+  StateSurveillanceData,
+  AdvisoryBroadcastResponse,
 } from '@/types/prediction'
 
 const rawBaseUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000'
@@ -279,3 +285,200 @@ export const chatApi = {
     }
   },
 }
+
+export const fieldApi = {
+  async analyzeAcre(
+    imageBlobOrFile?: Blob | File,
+    options?: {
+      plot_name?: string
+      crop?: string
+      acreage?: number
+      grid_type?: string
+      user_lang?: string
+    }
+  ): Promise<AcreFieldScanResponse> {
+    const formData = new FormData()
+    if (imageBlobOrFile) {
+      if (imageBlobOrFile instanceof File) {
+        formData.append('image', imageBlobOrFile, imageBlobOrFile.name)
+      } else {
+        formData.append('image', imageBlobOrFile, 'field_canopy.jpg')
+      }
+    }
+
+    if (options?.plot_name) formData.append('plot_name', options.plot_name)
+    if (options?.crop) formData.append('crop', options.crop)
+    if (options?.acreage !== undefined) formData.append('acreage', options.acreage.toString())
+    if (options?.grid_type) formData.append('grid_type', options.grid_type)
+    if (options?.user_lang) formData.append('user_lang', options.user_lang)
+
+    const res = await fetch(`${API_BASE_URL}/api/field/analyze-acre`, {
+      method: 'POST',
+      headers: { ...getAuthHeaders() },
+      body: formData,
+    })
+
+    if (!res.ok) {
+      let errText = 'Failed to analyze field plot'
+      try {
+        const errJson = await res.json()
+        errText = errJson.detail || errText
+      } catch {
+        errText = res.statusText || errText
+      }
+      throw new Error(errText)
+    }
+
+    return res.json()
+  },
+
+  async getHistory(): Promise<any[]> {
+    const res = await fetch(`${API_BASE_URL}/api/field/history`, {
+      headers: { ...getAuthHeaders() },
+    })
+    if (!res.ok) {
+      throw new Error('Failed to load field scan history')
+    }
+    const data = await res.json()
+    return data.history || []
+  },
+
+  async getSingleScan(scanId: string): Promise<AcreFieldScanResponse> {
+    const res = await fetch(`${API_BASE_URL}/api/field/history/${scanId}`, {
+      headers: { ...getAuthHeaders() },
+    })
+    if (!res.ok) {
+      throw new Error('Failed to load field scan record')
+    }
+    const data = await res.json()
+    return data.scan
+  },
+
+  async deleteScan(scanId: string): Promise<void> {
+    const res = await fetch(`${API_BASE_URL}/api/field/history/${scanId}`, {
+      method: 'DELETE',
+      headers: { ...getAuthHeaders() },
+    })
+    if (!res.ok) {
+      throw new Error('Failed to delete field scan')
+    }
+  },
+
+  async clearHistory(): Promise<void> {
+    const res = await fetch(`${API_BASE_URL}/api/field/history`, {
+      method: 'DELETE',
+      headers: { ...getAuthHeaders() },
+    })
+    if (!res.ok) {
+      throw new Error('Failed to clear field history')
+    }
+  },
+}
+
+export const pestTrapApi = {
+  async analyzeTrap(
+    imageBlobOrFile?: Blob | File,
+    options?: {
+      trap_type?: string
+      crop?: string
+      user_lang?: string
+    }
+  ): Promise<PestTrapScanResponse> {
+    const formData = new FormData()
+    if (imageBlobOrFile) {
+      if (imageBlobOrFile instanceof File) {
+        formData.append('image', imageBlobOrFile, imageBlobOrFile.name)
+      } else {
+        formData.append('image', imageBlobOrFile, 'pest_trap.jpg')
+      }
+    }
+
+    if (options?.trap_type) formData.append('trap_type', options.trap_type)
+    if (options?.crop) formData.append('crop', options.crop)
+    if (options?.user_lang) formData.append('user_lang', options.user_lang)
+
+    const res = await fetch(`${API_BASE_URL}/api/pest-trap/analyze`, {
+      method: 'POST',
+      headers: { ...getAuthHeaders() },
+      body: formData,
+    })
+
+    if (!res.ok) {
+      let errText = 'Failed to analyze pest trap'
+      try {
+        const errJson = await res.json()
+        errText = errJson.detail || errText
+      } catch {
+        errText = res.statusText || errText
+      }
+      throw new Error(errText)
+    }
+
+    return res.json()
+  },
+}
+
+export const surveillanceApi = {
+  async getSurveillanceDashboard(): Promise<StateSurveillanceData> {
+    const res = await fetch(`${API_BASE_URL}/api/extension/surveillance-dashboard`, {
+      headers: { ...getAuthHeaders() },
+    })
+    if (!res.ok) {
+      throw new Error('Failed to load statewide surveillance dashboard')
+    }
+    const data = await res.json()
+    return data.data
+  },
+
+  async referToKVK(data: {
+    scan_id?: string
+    crop: string
+    suspected_disease: string
+    severity_pct: number
+    farmer_name?: string
+    taluka?: string
+    notes?: string
+  }): Promise<{ success: boolean; ticket: KVKReferralTicket }> {
+    const res = await fetch(`${API_BASE_URL}/api/extension/refer-kvk`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+      body: JSON.stringify(data),
+    })
+    if (!res.ok) {
+      let errText = 'Failed to generate KVK referral ticket'
+      try {
+        const errJson = await res.json()
+        errText = errJson.detail || errText
+      } catch {
+        errText = res.statusText || errText
+      }
+      throw new Error(errText)
+    }
+    return res.json()
+  },
+
+  async broadcastAdvisory(data: {
+    taluka: string
+    crop: string
+    advisory_message: string
+    target_alert_level?: string
+  }): Promise<AdvisoryBroadcastResponse> {
+    const res = await fetch(`${API_BASE_URL}/api/extension/broadcast-advisory`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+      body: JSON.stringify(data),
+    })
+    if (!res.ok) {
+      let errText = 'Failed to broadcast advisory'
+      try {
+        const errJson = await res.json()
+        errText = errJson.detail || errText
+      } catch {
+        errText = res.statusText || errText
+      }
+      throw new Error(errText)
+    }
+    return res.json()
+  },
+}
+

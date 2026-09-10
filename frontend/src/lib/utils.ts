@@ -28,7 +28,8 @@ export function resolveImageUrl(url?: string | null): string {
     return url
   }
   
-  // Backend uploaded image
+  // Backend uploaded image with dynamic online/local base URL
+  const apiBase = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/+$/, '')
   const cleanPath = url.startsWith('/') ? url : `/${url}`
-  return `http://localhost:8000${cleanPath}`
+  return `${apiBase}${cleanPath}`
 }

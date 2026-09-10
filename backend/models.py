@@ -35,6 +35,7 @@ class User(Base):
     scans = relationship("ScanRecord", back_populates="user", cascade="all, delete-orphan", order_by="desc(ScanRecord.created_at)")
     conversations = relationship("Conversation", back_populates="user", cascade="all, delete-orphan", order_by="desc(Conversation.updated_at)")
     alerts = relationship("WeatherAlert", back_populates="user", cascade="all, delete-orphan", order_by="desc(WeatherAlert.created_at)")
+    field_scans = relationship("FieldPlotScan", back_populates="user", cascade="all, delete-orphan", order_by="desc(FieldPlotScan.created_at)")
 
 class ScanRecord(Base):
     __tablename__ = "scan_records"
@@ -112,3 +113,29 @@ class WeatherAlert(Base):
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
 
     user = relationship("User", back_populates="alerts")
+
+
+class FieldPlotScan(Base):
+    __tablename__ = "field_plot_scans"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid, index=True)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    
+    plot_name = Column(String(150), nullable=False, default="Main Field Plot")
+    crop_name = Column(String(100), nullable=False, default="Tomato")
+    total_acreage = Column(Float, nullable=False, default=0.5)
+    grid_type = Column(String(20), default="2x2")
+    overall_health_score = Column(Integer, nullable=False, default=85)
+    field_status = Column(String(50), default="Optimal")
+    
+    image_path = Column(String(500), nullable=True)
+    grid_matrix_json = Column(Text, nullable=False)
+    precision_savings_json = Column(Text, nullable=False)
+    
+    money_saved_inr = Column(Float, default=0.0)
+    chemical_reduction_pct = Column(Float, default=0.0)
+    hotspots_count = Column(Integer, default=0)
+    
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+
+    user = relationship("User", back_populates="field_scans")

@@ -7,11 +7,14 @@ import { AuthPage } from './components/auth/AuthPage'
 import { AppHeader } from './components/layout/AppHeader'
 import { DashboardView } from './components/dashboard/DashboardView'
 import { ScannerView } from './components/scanner/ScannerView'
+import { AcreFieldScanner } from './components/field/AcreFieldScanner'
+import { PestTrapScanner } from './components/pest/PestTrapScanner'
+import { StateOfficialDashboard } from './components/surveillance/StateOfficialDashboard'
 import { ChatView } from './components/chat/ChatView'
 import { HistoryPageView } from './components/history/HistoryPageView'
 import { Loader2 } from 'lucide-react'
 
-type AuthenticatedTab = 'dashboard' | 'analyze' | 'chat' | 'history'
+export type AuthenticatedTab = 'dashboard' | 'analyze' | 'acre' | 'pest' | 'surveillance' | 'chat' | 'history'
 
 function MainApp() {
   const { isAuthenticated, isLoading } = useAuth()
@@ -28,6 +31,12 @@ function MainApp() {
         setAuthMode('login')
       } else if (path === '/analyze') {
         setCurrentTab('analyze')
+      } else if (path === '/acre') {
+        setCurrentTab('acre')
+      } else if (path === '/pest' || path === '/trap') {
+        setCurrentTab('pest')
+      } else if (path === '/surveillance' || path === '/state' || path === '/kvk') {
+        setCurrentTab('surveillance')
       } else if (path === '/chat') {
         setCurrentTab('chat')
       } else if (path === '/history') {
@@ -82,6 +91,9 @@ function MainApp() {
       <main className="pb-16">
         {currentTab === 'dashboard' && <DashboardView onNavigate={navigateTab} />}
         {currentTab === 'analyze' && <ScannerView onNavigate={navigateTab} />}
+        {currentTab === 'acre' && <AcreFieldScanner onNavigate={navigateTab} />}
+        {currentTab === 'pest' && <PestTrapScanner onNavigate={navigateTab} />}
+        {currentTab === 'surveillance' && <StateOfficialDashboard onNavigate={navigateTab} />}
         {currentTab === 'chat' && <ChatView onNavigate={navigateTab} />}
         {currentTab === 'history' && <HistoryPageView onNavigate={navigateTab} />}
       </main>

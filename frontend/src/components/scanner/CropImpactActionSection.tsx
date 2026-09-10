@@ -165,9 +165,29 @@ export function CropImpactActionSection({
       }`
     }
 
+    const targetLang = currentLang === 'hi' ? 'hi-IN' : currentLang === 'mr' ? 'mr-IN' : 'en-IN'
     const utterance = new SpeechSynthesisUtterance(speechText)
-    utterance.lang = currentLang === 'hi' ? 'hi-IN' : currentLang === 'mr' ? 'mr-IN' : 'en-IN'
+    utterance.lang = targetLang
     utterance.rate = 0.9
+
+    // Select Indian voice
+    if ('speechSynthesis' in window) {
+      const voices = window.speechSynthesis.getVoices()
+      if (voices && voices.length > 0) {
+        if (targetLang === 'mr-IN') {
+          const mrVoice = voices.find(v => v.lang.toLowerCase().replace('_', '-').startsWith('mr') || v.name.toLowerCase().includes('marathi') || v.name.includes('मराठी'))
+          const hiVoice = voices.find(v => v.lang.toLowerCase().replace('_', '-').startsWith('hi') || v.name.toLowerCase().includes('hindi') || v.name.includes('हिन्दी'))
+          if (mrVoice) utterance.voice = mrVoice
+          else if (hiVoice) utterance.voice = hiVoice
+        } else if (targetLang === 'hi-IN') {
+          const hiVoice = voices.find(v => v.lang.toLowerCase().replace('_', '-').startsWith('hi') || v.name.toLowerCase().includes('hindi') || v.name.includes('हिन्दी'))
+          if (hiVoice) utterance.voice = hiVoice
+        } else {
+          const enInVoice = voices.find(v => v.lang.toLowerCase().replace('_', '-').startsWith('en-in') || v.name.toLowerCase().includes('india'))
+          if (enInVoice) utterance.voice = enInVoice
+        }
+      }
+    }
 
     utterance.onend = () => setIsPlayingAudio(false)
     utterance.onerror = () => setIsPlayingAudio(false)
@@ -366,7 +386,7 @@ export function CropImpactActionSection({
           {/* Step 1: Condition */}
           <div className="flex items-start gap-2.5 rounded-xl border border-border/50 bg-secondary/60 p-3">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-blue-500/20 text-[11px] font-bold text-blue-400">
-              १
+              {currentLang === 'en' ? '1' : '१'}
             </span>
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -381,7 +401,7 @@ export function CropImpactActionSection({
           {/* Step 2: Possible Impact */}
           <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-amber-500/20 text-[11px] font-bold text-amber-400">
-              २
+              {currentLang === 'en' ? '2' : '२'}
             </span>
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-400">
@@ -396,7 +416,7 @@ export function CropImpactActionSection({
           {/* Step 3: Recommended Action */}
           <div className="flex items-start gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-emerald-500/20 text-[11px] font-bold text-emerald-400">
-              ३
+              {currentLang === 'en' ? '3' : '३'}
             </span>
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">

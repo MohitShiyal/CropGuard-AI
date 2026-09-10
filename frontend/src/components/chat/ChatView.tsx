@@ -50,7 +50,7 @@ export function ChatView({ onNavigate, initialPrompt }: ChatViewProps) {
   const [activeConvId, setActiveConvId] = useState<string | null>(null)
   const [messages, setMessages] = useState<ChatMessageItem[]>([])
   const [inputMessage, setInputMessage] = useState('')
-  const [selectedLanguage, setSelectedLanguage] = useState<'auto' | 'english' | 'hindi' | 'hinglish'>('auto')
+  const [selectedLanguage, setSelectedLanguage] = useState<'auto' | 'english' | 'hindi' | 'hinglish' | 'marathi'>('auto')
   const [selectedImage, setSelectedImage] = useState<File | null>(null)
   const [imagePreview, setImagePreview] = useState<string | null>(null)
   const [isLoadingMessages, setIsLoadingMessages] = useState(false)
@@ -149,6 +149,80 @@ export function ChatView({ onNavigate, initialPrompt }: ChatViewProps) {
     e.target.value = ''
   }
 
+  // Voice recognition and synthesis setup
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.getVoices()
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices()
+      }
+    }
+  }, [])
+
+  // Helper to find Indian voices (Marathi, Hindi, English)
+  const getIndianVoice = (targetLang: 'mr-IN' | 'hi-IN' | 'en-IN'): SpeechSynthesisVoice | null => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null
+    const voices = window.speechSynthesis.getVoices()
+    if (!voices || voices.length === 0) return null
+
+    if (targetLang === 'mr-IN') {
+      const mrVoice = voices.find(v => 
+        v.lang.toLowerCase().replace('_', '-').startsWith('mr') || 
+        v.name.toLowerCase().includes('marathi') ||
+        v.name.includes('मराठी')
+      )
+      if (mrVoice) return mrVoice
+
+      const hiVoice = voices.find(v => 
+        v.lang.toLowerCase().replace('_', '-').startsWith('hi') || 
+        v.name.toLowerCase().includes('hindi') ||
+        v.name.includes('हिन्दी') ||
+        v.name.toLowerCase().includes('heera') ||
+        v.name.toLowerCase().includes('kalpana') ||
+        v.name.toLowerCase().includes('ravi') ||
+        v.name.toLowerCase().includes('swara') ||
+        v.name.toLowerCase().includes('madhur')
+      )
+      if (hiVoice) return hiVoice
+    }
+
+    if (targetLang === 'hi-IN') {
+      const hiVoice = voices.find(v => 
+        v.lang.toLowerCase().replace('_', '-').startsWith('hi') || 
+        v.name.toLowerCase().includes('hindi') ||
+        v.name.includes('हिन्दी') ||
+        v.name.toLowerCase().includes('heera') ||
+        v.name.toLowerCase().includes('kalpana') ||
+        v.name.toLowerCase().includes('ravi') ||
+        v.name.toLowerCase().includes('swara') ||
+        v.name.toLowerCase().includes('madhur')
+      )
+      if (hiVoice) return hiVoice
+    }
+
+    const enInVoice = voices.find(v => 
+      v.lang.toLowerCase().replace('_', '-').startsWith('en-in') || 
+      v.name.toLowerCase().includes('india') ||
+      v.name.toLowerCase().includes('neerja') ||
+      v.name.toLowerCase().includes('prabhat')
+    )
+    if (enInVoice) return enInVoice
+
+    return null
+  }
+
+  // Detect message language for accurate voice synthesis
+  const detectMessageLanguage = (text: string): 'mr-IN' | 'hi-IN' | 'en-IN' => {
+    if (/[\u0900-\u097F]/.test(text)) {
+      const isMarathi = /[\u0933]|आहे|नाही|पिकासाठी|शेतकरी|खत|पाऊस|उपाय|नफा|विमा|बाजार|फवारणी|सल्ला|पेरणी|उत्पादन|करावे|करावी|पाहिजे|भावात|विक्री|टोमॅटो|झाडांना|झाडांची|नमस्कार|भाऊ|मित्र|मित्रांनो|नुकसान|घ्यावे|करावे/i.test(text) || selectedLanguage === 'marathi' || (selectedLanguage === 'auto' && currentLang === 'mr')
+      return isMarathi ? 'mr-IN' : 'hi-IN'
+    }
+
+    if (selectedLanguage === 'marathi' || (selectedLanguage === 'auto' && currentLang === 'mr')) return 'mr-IN'
+    if (selectedLanguage === 'hindi' || (selectedLanguage === 'auto' && currentLang === 'hi')) return 'hi-IN'
+    return 'en-IN'
+  }
+
   // Voice Input (Microphone Speech-to-Text)
   const toggleSpeechRecognition = () => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
@@ -168,8 +242,17 @@ export function ChatView({ onNavigate, initialPrompt }: ChatViewProps) {
       recognition.continuous = false
       recognition.interimResults = true
 
-      // Dynamic regional language based on active app language
-      recognition.lang = currentLang === 'mr' ? 'mr-IN' : currentLang === 'hi' ? 'hi-IN' : 'en-IN'
+      // Dynamic language targeting
+      let targetLang = 'en-IN'
+      if (selectedLanguage === 'marathi' || (selectedLanguage === 'auto' && currentLang === 'mr')) {
+        targetLang = 'mr-IN'
+      } else if (selectedLanguage === 'hindi' || selectedLanguage === 'hinglish' || (selectedLanguage === 'auto' && currentLang === 'hi')) {
+        targetLang = 'hi-IN'
+      } else {
+        targetLang = 'en-IN'
+      }
+
+      recognition.lang = targetLang
 
       const baseText = inputMessage.trim()
 
@@ -204,7 +287,7 @@ export function ChatView({ onNavigate, initialPrompt }: ChatViewProps) {
     }
   }
 
-  // Voice Output (Speech Synthesis for Bot replies)
+  // Voice Output (Speech Synthesis for Bot replies with Auto Indian Voice)
   const toggleSpeakMessage = (msgId: string, text: string) => {
     if (!('speechSynthesis' in window)) {
       alert('Speech synthesis is not supported on this browser.')
@@ -219,9 +302,15 @@ export function ChatView({ onNavigate, initialPrompt }: ChatViewProps) {
 
     window.speechSynthesis.cancel()
     const cleanText = text.replace(/[*#_`]/g, '').trim()
+    const targetLang = detectMessageLanguage(cleanText)
     const utterance = new SpeechSynthesisUtterance(cleanText)
-    utterance.lang = currentLang === 'mr' ? 'mr-IN' : currentLang === 'hi' ? 'hi-IN' : 'en-IN'
+    utterance.lang = targetLang
     utterance.rate = 0.92
+
+    const indianVoice = getIndianVoice(targetLang)
+    if (indianVoice) {
+      utterance.voice = indianVoice
+    }
 
     utterance.onend = () => setSpeakingMsgId(null)
     utterance.onerror = () => setSpeakingMsgId(null)
